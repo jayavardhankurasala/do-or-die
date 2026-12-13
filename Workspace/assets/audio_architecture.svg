@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 320" width="1100" height="320">
+  <rect width="1100" height="320" rx="18" fill="#0d131d" stroke="#263548" stroke-width="2"/>
+  <text x="36" y="42" fill="#fbbf24" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="800">4-Bus Broadcast Cinema Mix &amp; Loudness Master</text>
+  <text x="36" y="66" fill="#94a3b8" font-family="Segoe UI, Arial, sans-serif" font-size="14">48 kHz · 24-bit PCM Premix -> Two-Pass BS.1770 Linear Loudnorm -> Final MP4 (-14.2 LUFS / -1.0 dBTP)</text>
+
+  <!-- 4 Buses -->
+  <g transform="translate(36, 92)" font-family="Segoe UI, Arial, sans-serif">
+    <rect x="0" y="0" width="230" height="196" rx="14" fill="#152132" stroke="#38bdf8" stroke-width="2"/>
+    <text x="18" y="30" fill="#38bdf8" font-size="15" font-weight="800">BUS 1 · BROADCAST VO</text>
+    <text x="18" y="56" fill="#cbd5e1" font-size="13">• highpass 80 Hz</text>
+    <text x="18" y="78" fill="#cbd5e1" font-size="13">• +2 dB @ 160 Hz (Warmth)</text>
+    <text x="18" y="100" fill="#cbd5e1" font-size="13">• +3 dB @ 3.5 kHz (Presence)</text>
+    <text x="18" y="122" fill="#cbd5e1" font-size="13">• +1.5 dB @ 10 kHz (Air)</text>
+    <text x="18" y="144" fill="#cbd5e1" font-size="13">• 3:1 Comp + Clean Limiter</text>
+    <text x="18" y="174" fill="#7dd3fc" font-size="12" font-weight="700">edge-tts / VoiceStudio</text>
+
+    <rect x="252" y="0" width="230" height="196" rx="14" fill="#152132" stroke="#34d399" stroke-width="2"/>
+    <text x="270" y="30" fill="#34d399" font-size="15" font-weight="800">BUS 2 · AMBIENCE</text>
+    <text x="270" y="56" fill="#cbd5e1" font-size="13">• Stereo wind / abyss bed</text>
+    <text x="270" y="78" fill="#cbd5e1" font-size="13">• Bright outdoors</text>
+    <text x="270" y="100" fill="#fbbf24" font-size="13" font-weight="700">• ~900 Hz LP interior muffle</text>
+    <text x="270" y="122" fill="#cbd5e1" font-size="13">• Smooth crossfaded windows</text>
+    <text x="270" y="144" fill="#cbd5e1" font-size="13">• -6 dB speech-aware duck</text>
+    <text x="270" y="174" fill="#6ee7b7" font-size="12" font-weight="700">earshot make stems</text>
+
+    <rect x="504" y="0" width="230" height="196" rx="14" fill="#152132" stroke="#fbbf24" stroke-width="2"/>
+    <text x="522" y="30" fill="#fbbf24" font-size="15" font-weight="800">BUS 3 · DENSE FOLEY</text>
+    <text x="522" y="56" fill="#cbd5e1" font-size="13">• 1.3–1.5 SFX hits / sec</text>
+    <text x="522" y="78" fill="#cbd5e1" font-size="13">• Sample peak aligned:</text>
+    <text x="522" y="100" fill="#fde68a" font-size="13" font-weight="700">  t_start = t_cue - peak_s</text>
+    <text x="522" y="122" fill="#cbd5e1" font-size="13">• Visuals lead 0–2 frames</text>
+    <text x="522" y="144" fill="#cbd5e1" font-size="13">• 55 Hz sub + comic bonk</text>
+    <text x="522" y="174" fill="#fcd34d" font-size="12" font-weight="700">earshot 252-sound bank</text>
+
+    <rect x="756" y="0" width="272" height="196" rx="14" fill="#152132" stroke="#f472b6" stroke-width="2"/>
+    <text x="774" y="30" fill="#f472b6" font-size="15" font-weight="800">BUS 4 · TENSION + MASTER</text>
+    <text x="774" y="56" fill="#cbd5e1" font-size="13">• Rising abyssal tension pulse</text>
+    <text x="774" y="78" fill="#fda4af" font-size="13" font-weight="700">• 0.35 s stop_down pre-twist</text>
+    <text x="774" y="100" fill="#cbd5e1" font-size="13">• 2-pass linear loudnorm</text>
+    <text x="774" y="122" fill="#cbd5e1" font-size="13">• AAC overshoot headroom</text>
+    <text x="774" y="144" fill="#34d399" font-size="14" font-weight="800">• -14.2 LUFS / -1.0 dBTP</text>
+    <text x="774" y="174" fill="#f9a8d4" font-size="12" font-weight="700">ffmpeg_master.py (ebur128)</text>
+  </g>
+</svg>

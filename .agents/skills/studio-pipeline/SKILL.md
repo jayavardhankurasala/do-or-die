@@ -130,4 +130,22 @@ When the user invokes `/swarm`, the Coordinator runs `title`/`add`/`status` on t
 - **Local Mobile Companion Portal (`E:\doordie\Workspace\phone_portal.py`):**
   - Run `E:\doordie\Workspace\start_phone_portal.bat` on demand to monitor `automation_log.md`, inspect `Inputs/` & `Exports/`, stream/download MP4s over Wi-Fi (`http://<LAN-IP>:8787`), or drop new scripts directly into `E:\doordie\Inputs\` behind the 4-digit PIN stored in `E:\doordie\Workspace\.portal_pin`.
 
+---
+
+## 8. Smart Tool Router (Best-Tool-Per-Stage)
+
+Route every stage through the single fastest, highest-craft local/cloud tool:
+
+| Stage | Primary Tool | Fallback / Alternate | Notes |
+| --- | --- | --- | --- |
+| **Reference Reverse-Engineering** | `rea-video` | FFmpeg telemetry (`analyze_all_frames.py`) | Shot-by-shot breakdown before authoring new styles |
+| **3D Scene Engine** | Tier 1 **Three.js Ultra** (`RoundedBoxGeometry` + `EffectComposer`) | Tier 2 **Colab T4 Blender** (`Workspace/colab_t4_gpu_worker.ipynb`) | Never install local Blender on 8 GB Windows |
+| **2D Captions, PiP & Motion UI** | **HyperFrames** (`hyperframes`, `hyperframes-registry`, `hyperframes-cli`) | Direct `chrome-headless-shell` snapshots | `31.5%` bottom ExtraBold Indic/Latin fonts |
+| **Trilingual Voiceover** | `edge-tts` (`en-US-AndrewMultilingualNeural`, `hi-IN-MadhurNeural`, `te-IN-MohanNeural`) | CPU-safe **VoiceStudio** (`http://127.0.0.1:3900/mcp/`) + flush RAM | Normalize spoken numbers/units per language |
+| **Word Timing & QA Alignment** | Native `WordBoundary` (`edge-tts`) | **`faster-whisper`** (`tiny`, CPU `int8`, `HF_HOME=E:\doordie\Workspace\whisper-cache`) / `SentenceBoundary` proportional split | Required whenever external/custom audio lacks word JSON |
+| **SFX & Foley Synthesis** | **`earshot`** (`EARSHOT_THREADS=3`) | `real-sound` deterministic placer | `1.3–1.5 hits/s`, peak-aligned `0–2 f` after reveal |
+| **4-Bus Mix, Mastering & Mux** | **`Workspace/ffmpeg_master.py`** | Direct `ffmpeg` CLI (`loudnorm` + `ebur128`) | Bus 1 VO EQ/comp, `~900 Hz` interior muffle, `0.35 s stop_down`, `-14.2 LUFS` / `-1.0 dBTP`, CRF `16–17` `faststart` |
+| **Mobile Delivery & Monitoring** | **`gdrive` (`DoOrDie_Exports`)** + **`Workspace/phone_portal.py`** | Local `Exports/*.mp4` copy | Auto-logs Drive links to `automation_log.md`; PIN-gated Wi-Fi preview |
+
+
 

@@ -57,4 +57,17 @@ Automated, 100%-free, zero-paid-API **"Script-in → Retention-Engineered Trilin
 ## 5. Audio Spec & Hardware Constraints (8 GB RAM Windows)
 - **4-Bus Mix:** Bus 1 Broadcast VO (`highpass=f=80`, `+2dB@160Hz`, `+3dB@3.5kHz`, `+1.5dB@10kHz`, `volume=6dB`, `acompressor` 3:1, limiter) + Bus 2 interior-muffled (`~900 Hz`) stereo ambience + Bus 3 dense `earshot` foley (`1.3–1.5 hits/s`) + Bus 4 tension pulse with `0.35 s stop_down` silence before twists. Master final MP4 to **`-14.2 LUFS` / `-1.0 dBTP`**.
 - **8 GB RAM Render Lock:** Never install local Blender (offload heavy 3D to `Workspace/colab_t4_gpu_worker.ipynb`). Run only **ONE** heavy Chrome/HyperFrames/FFmpeg/VoiceStudio inference task at a time, set `TEMP`/`TMP`/`REMOTION_TMP=E:/doordie/remotion-tmp`, set `EARSHOT_THREADS=3`, keep film grain OFF, and clean `remotion-tmp` after export.
-- **Cloud / Mobile Sync:** No local Google Drive for Desktop mount was detected on this PC; connect Antigravity's official **Google Drive** plugin (`gdrive`) or install Google Drive for Desktop if automated upload of `Exports/*.mp4` to phone is wanted.
+- **Cloud / Mobile Sync:** No local Google Drive for Desktop mount was detected on this PC; `gdrive` CLI plugin is connected (`DoOrDie_Exports`) alongside `Workspace/phone_portal.py` (`:8787`).
+
+---
+
+## 6. Smart Tool Router (Best-Tool-Per-Stage)
+- **Reference RE:** `rea-video` (shot breakdown) -> calibrated `References/style-notes.md`
+- **3D Visuals:** Tier 1 Three.js Ultra (`RoundedBoxGeometry` + `EffectComposer`) | Tier 2 `Workspace/colab_t4_gpu_worker.ipynb` (Colab T4 Blender)
+- **Captions, PiP & HUD:** `hyperframes` + `hyperframes-registry` + `Workspace/fonts/` ExtraBold TTFs
+- **Voiceover:** `edge-tts` (`AndrewMultilingual` / `Madhur` / `Mohan`) | VoiceStudio CPU-safe (+ immediate RAM flush)
+- **Word Timestamps:** `edge-tts` `WordBoundary` | `faster-whisper` (`tiny`, CPU `int8`, `HF_HOME=E:\doordie\Workspace\whisper-cache`) / proportional fallback
+- **SFX & Foley:** `earshot` (`EARSHOT_THREADS=3`, `1.3–1.5 hits/s`, peak-aligned `0–2 f` behind visuals)
+- **4-Bus Master & Mux:** `Workspace/ffmpeg_master.py` (Bus 1 VO EQ/comp, `~900 Hz` interior muffle, `0.35 s stop_down`, 2-pass `-14.2 LUFS` / `-1.0 dBTP`, CRF `16–17` `faststart`)
+- **Mobile Delivery:** `gdrive` (`DoOrDie_Exports` -> `Workspace/automation_log.md`) + `Workspace/phone_portal.py` (`http://<LAN-IP>:8787`, PIN in `.portal_pin`)
+

@@ -1,0 +1,115 @@
+{
+  "lang": "hi",
+  "voice": "hi-IN-MadhurNeural",
+  "timing_mode": "native_WordBoundary",
+  "native_word_events": 13,
+  "duration_s": 6.432,
+  "lufs": -19.7,
+  "true_peak_dbtp": -8.6,
+  "words": [
+    {
+      "id": "w0",
+      "text": "165",
+      "start_ms": 97.62,
+      "end_ms": 1049.99,
+      "start": 0.0976,
+      "end": 1.05
+    },
+    {
+      "id": "w1",
+      "text": "मील",
+      "start_ms": 1073.79,
+      "end_ms": 1323.79,
+      "start": 1.0738,
+      "end": 1.3238
+    },
+    {
+      "id": "w2",
+      "text": "प्रति",
+      "start_ms": 1335.71,
+      "end_ms": 1704.75,
+      "start": 1.3357,
+      "end": 1.7047
+    },
+    {
+      "id": "w3",
+      "text": "घंटे",
+      "start_ms": 1704.75,
+      "end_ms": 2109.5,
+      "start": 1.7047,
+      "end": 2.1095
+    },
+    {
+      "id": "w4",
+      "text": "की",
+      "start_ms": 2121.42,
+      "end_ms": 2276.17,
+      "start": 2.1214,
+      "end": 2.2762
+    },
+    {
+      "id": "w5",
+      "text": "हवाएँ",
+      "start_ms": 2300.0,
+      "end_ms": 2752.38,
+      "start": 2.3,
+      "end": 2.7524
+    },
+    {
+      "id": "w6",
+      "text": "खाली",
+      "start_ms": 2776.21,
+      "end_ms": 3157.13,
+      "start": 2.7762,
+      "end": 3.1571
+    },
+    {
+      "id": "w7",
+      "text": "स्टील",
+      "start_ms": 3157.12,
+      "end_ms": 3538.08,
+      "start": 3.1571,
+      "end": 3.5381
+    },
+    {
+      "id": "w8",
+      "text": "बॉक्स",
+      "start_ms": 3538.08,
+      "end_ms": 3942.83,
+      "start": 3.5381,
+      "end": 3.9428
+    },
+    {
+      "id": "w9",
+      "text": "को",
+      "start_ms": 3954.75,
+      "end_ms": 4061.87,
+      "start": 3.9548,
+      "end": 4.0619
+    },
+    {
+      "id": "w10",
+      "text": "पलट",
+      "start_ms": 4061.92,
+      "end_ms": 4395.25,
+      "start": 4.0619,
+      "end": 4.3952
+    },
+    {
+      "id": "w11",
+      "text": "देती",
+      "start_ms": 4395.25,
+      "end_ms": 4764.29,
+      "start": 4.3952,
+      "end": 4.7643
+    },
+    {
+      "id": "w12",
+      "text": "हैं",
+      "start_ms": 4764.29,
+      "end_ms": 5573.83,
+      "start": 4.7643,
+      "end": 5.5738
+    }
+  ]
+}

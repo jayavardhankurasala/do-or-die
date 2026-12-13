@@ -1,0 +1,48 @@
+# Scratch & Render Temp
+remotion-tmp/
+**/remotion-tmp/
+**/.hyperframes/
+
+# Heavy Reference & Extracted Frame Dumps
+References/all_frames/
+References/all_frames_sheets/
+References/all_frames_bursts/
+References/*.mp4
+.agents/skills/cartoon-3d-short/references/frames/
+.agents/skills/cartoon-3d-short/references/sheets/
+.agents/skills/cartoon-3d-short/references_original_backup/
+.agents/skills/rea-video/docs/
+
+# Rendered Video & Audio Binaries (keep scripts/configs lightweight for Remote Agents)
+Exports/
+*.mp4
+*.mov
+*.webm
+*.mkv
+*.wav
+*.mp3
+**/audio/raw/
+**/voice/*.wav
+**/voice/*.mp3
+
+# Secrets, PINs & Local Model Caches
+.portal_pin
+Workspace/.portal_pin
+Workspace/whisper-cache/
+.env
+.env.*
+*.env
+*.key
+*.pem
+*secret*
+credentials*.json
+token*.json
+
+# Node / Python Caches
+node_modules/
+**/node_modules/
+__pycache__/
+**/__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

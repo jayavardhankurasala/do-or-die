@@ -1,0 +1,83 @@
+{
+  "lang": "en",
+  "voice": "en-US-AndrewMultilingualNeural",
+  "timing_mode": "native_WordBoundary",
+  "native_word_events": 9,
+  "duration_s": 4.728,
+  "lufs": -20.9,
+  "true_peak_dbtp": -9.1,
+  "words": [
+    {
+      "id": "w0",
+      "text": "165 miles",
+      "start_ms": 95.25,
+      "end_ms": 1333.33,
+      "start": 0.0953,
+      "end": 1.3333
+    },
+    {
+      "id": "w1",
+      "text": "per",
+      "start_ms": 1345.25,
+      "end_ms": 1547.63,
+      "start": 1.3453,
+      "end": 1.5476
+    },
+    {
+      "id": "w2",
+      "text": "hour",
+      "start_ms": 1559.54,
+      "end_ms": 1845.25,
+      "start": 1.5595,
+      "end": 1.8453
+    },
+    {
+      "id": "w3",
+      "text": "winds",
+      "start_ms": 1845.25,
+      "end_ms": 2178.58,
+      "start": 1.8453,
+      "end": 2.1786
+    },
+    {
+      "id": "w4",
+      "text": "flip",
+      "start_ms": 2309.54,
+      "end_ms": 2702.42,
+      "start": 2.3095,
+      "end": 2.7024
+    },
+    {
+      "id": "w5",
+      "text": "a",
+      "start_ms": 3011.92,
+      "end_ms": 3059.54,
+      "start": 3.0119,
+      "end": 3.0595
+    },
+    {
+      "id": "w6",
+      "text": "hollow",
+      "start_ms": 3071.42,
+      "end_ms": 3523.8,
+      "start": 3.0714,
+      "end": 3.5238
+    },
+    {
+      "id": "w7",
+      "text": "steel",
+      "start_ms": 3523.79,
+      "end_ms": 3857.12,
+      "start": 3.5238,
+      "end": 3.8571
+    },
+    {
+      "id": "w8",
+      "text": "box",
+      "start_ms": 3857.12,
+      "end_ms": 4380.91,
+      "start": 3.8571,
+      "end": 4.3809
+    }
+  ]
+}

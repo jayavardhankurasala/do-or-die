@@ -1,0 +1,44 @@
+[
+  {
+    "lang": "en",
+    "voice": "en-US-AndrewMultilingualNeural",
+    "timing_mode": "native_WordBoundary",
+    "word_count": 9,
+    "duration_s": 4.728,
+    "lufs": -20.9,
+    "true_peak_dbtp": -9.1,
+    "png": "E:\\doordie\\Workspace\\trilingual_test\\cap_en.png",
+    "png_size": [
+      1080,
+      1920
+    ]
+  },
+  {
+    "lang": "hi",
+    "voice": "hi-IN-MadhurNeural",
+    "timing_mode": "native_WordBoundary",
+    "word_count": 13,
+    "duration_s": 6.432,
+    "lufs": -19.7,
+    "true_peak_dbtp": -8.6,
+    "png": "E:\\doordie\\Workspace\\trilingual_test\\cap_hi.png",
+    "png_size": [
+      1080,
+      1920
+    ]
+  },
+  {
+    "lang": "te",
+    "voice": "te-IN-MohanNeural",
+    "timing_mode": "native_WordBoundary",
+    "word_count": 9,
+    "duration_s": 5.064,
+    "lufs": -19.7,
+    "true_peak_dbtp": -7.4,
+    "png": "E:\\doordie\\Workspace\\trilingual_test\\cap_te.png",
+    "png_size": [
+      1080,
+      1920
+    ]
+  }
+]

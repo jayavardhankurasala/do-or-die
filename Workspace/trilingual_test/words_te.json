@@ -1,0 +1,83 @@
+{
+  "lang": "te",
+  "voice": "te-IN-MohanNeural",
+  "timing_mode": "native_WordBoundary",
+  "native_word_events": 9,
+  "duration_s": 5.064,
+  "lufs": -19.7,
+  "true_peak_dbtp": -7.4,
+  "words": [
+    {
+      "id": "w0",
+      "text": "గంటకు",
+      "start_ms": 97.62,
+      "end_ms": 597.62,
+      "start": 0.0976,
+      "end": 0.5976
+    },
+    {
+      "id": "w1",
+      "text": "165",
+      "start_ms": 609.54,
+      "end_ms": 1704.75,
+      "start": 0.6095,
+      "end": 1.7047
+    },
+    {
+      "id": "w2",
+      "text": "మైళ్ల",
+      "start_ms": 1716.67,
+      "end_ms": 2038.09,
+      "start": 1.7167,
+      "end": 2.0381
+    },
+    {
+      "id": "w3",
+      "text": "గాలులు",
+      "start_ms": 2050.0,
+      "end_ms": 2597.62,
+      "start": 2.05,
+      "end": 2.5976
+    },
+    {
+      "id": "w4",
+      "text": "ఖాళీ",
+      "start_ms": 2609.54,
+      "end_ms": 2990.5,
+      "start": 2.6095,
+      "end": 2.9905
+    },
+    {
+      "id": "w5",
+      "text": "స్టీల్",
+      "start_ms": 3002.38,
+      "end_ms": 3371.42,
+      "start": 3.0024,
+      "end": 3.3714
+    },
+    {
+      "id": "w6",
+      "text": "బాక్స్‌ను",
+      "start_ms": 3383.33,
+      "end_ms": 3811.91,
+      "start": 3.3833,
+      "end": 3.8119
+    },
+    {
+      "id": "w7",
+      "text": "పల్టీ",
+      "start_ms": 3823.79,
+      "end_ms": 4145.21,
+      "start": 3.8238,
+      "end": 4.1452
+    },
+    {
+      "id": "w8",
+      "text": "కొట్టిస్తాయి",
+      "start_ms": 4157.12,
+      "end_ms": 4907.12,
+      "start": 4.1571,
+      "end": 4.9071
+    }
+  ]
+}

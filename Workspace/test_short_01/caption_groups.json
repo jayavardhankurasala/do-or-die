@@ -1,0 +1,331 @@
+[
+  {
+    "id": "cap_000",
+    "text": "if you",
+    "start": 0.1,
+    "end": 0.3718,
+    "dur": 0.2718
+  },
+  {
+    "id": "cap_001",
+    "text": "hide from",
+    "start": 0.3738,
+    "end": 0.7409,
+    "dur": 0.3671
+  },
+  {
+    "id": "cap_002",
+    "text": "a category",
+    "start": 0.7429,
+    "end": 1.3718,
+    "dur": 0.6289
+  },
+  {
+    "id": "cap_003",
+    "text": "5 hurricane",
+    "start": 1.3738,
+    "end": 2.2885,
+    "dur": 0.9147
+  },
+  {
+    "id": "cap_004",
+    "text": "inside a",
+    "start": 2.2905,
+    "end": 2.729,
+    "dur": 0.4385
+  },
+  {
+    "id": "cap_005",
+    "text": "steel shipping",
+    "start": 2.731,
+    "end": 3.3718,
+    "dur": 0.6408
+  },
+  {
+    "id": "cap_006",
+    "text": "container",
+    "start": 3.3738,
+    "end": 3.9738,
+    "dur": 0.6
+  },
+  {
+    "id": "cap_007",
+    "text": "you think",
+    "start": 4.1952,
+    "end": 4.467,
+    "dur": 0.2718
+  },
+  {
+    "id": "cap_008",
+    "text": "you're safe",
+    "start": 4.469,
+    "end": 5.1286,
+    "dur": 0.6596
+  },
+  {
+    "id": "cap_009",
+    "text": "but 165-mile-per-hour",
+    "start": 5.3714,
+    "end": 8.0242,
+    "dur": 2.6528
+  },
+  {
+    "id": "cap_010",
+    "text": "winds turn",
+    "start": 8.0262,
+    "end": 8.5123,
+    "dur": 0.4861
+  },
+  {
+    "id": "cap_011",
+    "text": "a hollow",
+    "start": 8.5143,
+    "end": 8.9409,
+    "dur": 0.4266
+  },
+  {
+    "id": "cap_012",
+    "text": "steel box",
+    "start": 8.9429,
+    "end": 9.6313,
+    "dur": 0.6884
+  },
+  {
+    "id": "cap_013",
+    "text": "into a",
+    "start": 9.6333,
+    "end": 9.9528,
+    "dur": 0.3195
+  },
+  {
+    "id": "cap_014",
+    "text": "giant sail",
+    "start": 9.9548,
+    "end": 10.8286,
+    "dur": 0.8738
+  },
+  {
+    "id": "cap_015",
+    "text": "flipping it",
+    "start": 10.9786,
+    "end": 11.3813,
+    "dur": 0.4027
+  },
+  {
+    "id": "cap_016",
+    "text": "across the",
+    "start": 11.3833,
+    "end": 11.7861,
+    "dur": 0.4028
+  },
+  {
+    "id": "cap_017",
+    "text": "yard",
+    "start": 11.7881,
+    "end": 12.2333,
+    "dur": 0.4452
+  },
+  {
+    "id": "cap_018",
+    "text": "so you",
+    "start": 12.4786,
+    "end": 12.7861,
+    "dur": 0.3075
+  },
+  {
+    "id": "cap_019",
+    "text": "bolt steel",
+    "start": 12.7881,
+    "end": 13.3337,
+    "dur": 0.5456
+  },
+  {
+    "id": "cap_020",
+    "text": "straps into",
+    "start": 13.3357,
+    "end": 13.8456,
+    "dur": 0.5099
+  },
+  {
+    "id": "cap_021",
+    "text": "deep concrete",
+    "start": 13.8476,
+    "end": 14.6075,
+    "dur": 0.7599
+  },
+  {
+    "id": "cap_022",
+    "text": "piers and",
+    "start": 14.6095,
+    "end": 15.0837,
+    "dur": 0.4742
+  },
+  {
+    "id": "cap_023",
+    "text": "bury the",
+    "start": 15.0857,
+    "end": 15.4528,
+    "dur": 0.3671
+  },
+  {
+    "id": "cap_024",
+    "text": "floor",
+    "start": 15.4548,
+    "end": 15.9833,
+    "dur": 0.5285
+  },
+  {
+    "id": "cap_025",
+    "text": "that's wind",
+    "start": 16.2286,
+    "end": 16.7028,
+    "dur": 0.4742
+  },
+  {
+    "id": "cap_026",
+    "text": "anchoring",
+    "start": 16.7048,
+    "end": 17.2333,
+    "dur": 0.5285
+  },
+  {
+    "id": "cap_027",
+    "text": "then storm",
+    "start": 17.4786,
+    "end": 18.0242,
+    "dur": 0.5456
+  },
+  {
+    "id": "cap_028",
+    "text": "surge floods",
+    "start": 18.0262,
+    "end": 18.6551,
+    "dur": 0.6289
+  },
+  {
+    "id": "cap_029",
+    "text": "the ground",
+    "start": 18.6571,
+    "end": 19.2453,
+    "dur": 0.5882
+  },
+  {
+    "id": "cap_030",
+    "text": "so you",
+    "start": 19.4667,
+    "end": 19.7028,
+    "dur": 0.2361
+  },
+  {
+    "id": "cap_031",
+    "text": "weld waterproof",
+    "start": 19.7048,
+    "end": 20.4528,
+    "dur": 0.748
+  },
+  {
+    "id": "cap_032",
+    "text": "hatches",
+    "start": 20.4548,
+    "end": 21.0785,
+    "dur": 0.6237
+  },
+  {
+    "id": "cap_033",
+    "text": "add a",
+    "start": 21.2167,
+    "end": 21.3575,
+    "dur": 0.1408
+  },
+  {
+    "id": "cap_034",
+    "text": "snorkel vent",
+    "start": 21.3595,
+    "end": 22.0905,
+    "dur": 0.731
+  },
+  {
+    "id": "cap_035",
+    "text": "and stock",
+    "start": 22.4071,
+    "end": 22.7742,
+    "dur": 0.3671
+  },
+  {
+    "id": "cap_036",
+    "text": "supplies inside",
+    "start": 22.7762,
+    "end": 23.781,
+    "dur": 1.0048
+  },
+  {
+    "id": "cap_037",
+    "text": "now you",
+    "start": 24.0262,
+    "end": 24.3694,
+    "dur": 0.3432
+  },
+  {
+    "id": "cap_038",
+    "text": "survive the",
+    "start": 24.3714,
+    "end": 24.8813,
+    "dur": 0.5099
+  },
+  {
+    "id": "cap_039",
+    "text": "hurricane",
+    "start": 24.8833,
+    "end": 25.4409,
+    "dur": 0.5576
+  },
+  {
+    "id": "cap_040",
+    "text": "easily",
+    "start": 25.4429,
+    "end": 25.9595,
+    "dur": 0.5166
+  },
+  {
+    "id": "cap_041",
+    "text": "until the",
+    "start": 26.1453,
+    "end": 26.4647,
+    "dur": 0.3194
+  },
+  {
+    "id": "cap_042",
+    "text": "storm passes",
+    "start": 26.4667,
+    "end": 27.2504,
+    "dur": 0.7837
+  },
+  {
+    "id": "cap_043",
+    "text": "and someone",
+    "start": 27.2524,
+    "end": 27.6909,
+    "dur": 0.4385
+  },
+  {
+    "id": "cap_044",
+    "text": "stacks another",
+    "start": 27.6929,
+    "end": 28.3694,
+    "dur": 0.6765
+  },
+  {
+    "id": "cap_045",
+    "text": "container",
+    "start": 28.3714,
+    "end": 28.8575,
+    "dur": 0.4861
+  },
+  {
+    "id": "cap_046",
+    "text": "on top",
+    "start": 28.8595,
+    "end": 29.6333,
+    "dur": 0.7738
+  }
+]

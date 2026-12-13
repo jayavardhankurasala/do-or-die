@@ -1,0 +1,60 @@
+# E:\doordie — Autonomous Trilingual YouTube Shorts Studio
+
+Automated, 100%-free, zero-paid-API **"Script-in → Retention-Engineered Trilingual MP4-out"** cinema studio targeting 9.5–9.8/10 craft across **English (`en`), Hindi (`hi`), and Telugu (`te`)**.
+
+---
+
+## 1. Workspace Layout
+- `E:\doordie\AGENTS.md` — Studio contract read by local Antigravity & cloud Remote Agents.
+- `E:\doordie\Inputs\` — Optional user `.txt` / `.md` source scripts.
+- `E:\doordie\References\` — `video1..5.mp4`, calibrated `style-notes.md`, and `all_frames_telemetry.json`.
+- `E:\doordie\Workspace\` — Build scripts, `fonts/`, `colab_t4_gpu_worker.ipynb`, `daily_automation_prompt.md`, `trilingual_test/`, and `<slug>/` working builds.
+- `E:\doordie\Exports\` — Final muxed MP4 deliverables (`<slug>_en.mp4`, `<slug>_hi.mp4`, `<slug>_te.mp4`).
+- `E:\doordie\remotion-tmp\` — Scratch render/Chrome temp dir (ALWAYS clean after export; never write scratch bundles to `C:\`).
+
+---
+
+## 2. Installed Studio Skills (`E:\doordie\.agents\skills\`)
+1. `studio-pipeline` — Master v2.0 trilingual orchestrator (`/swarm`, Tier 1/2 video, 4-bus audio).
+2. `cartoon-3d-short` — Three.js + Remotion cel-shaded cutaway engine & calibrated `STYLE_BIBLE.md` / `motion.md`.
+3. `hyperframes` — HTML/CSS/GSAP frame-locked motion graphics, 3D hooks (`hf-seek`), and kinetic captions.
+4. `hyperframes-cli` — Headless `check`, `snapshot`, `preview`, and `render` CLI loop.
+5. `hyperframes-registry` — Ready-made HyperFrames transitions, overlays, titles, charts, and badges.
+6. `media-use` — Local media generation, cutouts, color grades, and audio placement helpers.
+7. `earshot` — Pure-CPU `earshot` bank SFX (`252` sounds), `make` foley/ambience stems, and sound auditing.
+8. `real-sound` — Deterministic sound design, cue alignment (`peak_s`), ducking, and BS.1770 mastering.
+9. `rea-video` — Shot-by-shot reverse-engineering for new reference videos.
+10. `reverse-any-video` — Rebuild a reference video as an editable HyperFrames project.
+11. `style-sampling` — Author new episodes matching a proven reference visual style.
+
+---
+
+## 3. Calibrated Style Rules (Style A & Style B)
+- **Style A (Primary — 3D Cel-Shaded Cutaway):**
+  - Dynamic `35–42°` 3/4 perspective camera choreography (never flat orthographic side-on); continuous glides (`0.15–0.35 %/f`), `7–15 f` blur-free whip-pans, zero static holds `>= 4 f`.
+  - Mandatory `RoundedBoxGeometry` / beveled edges, `EffectComposer` post chain (`ink -> PCFSoftShadowMap + contact shadows -> subtle warm bloom -> NEUTRAL tone map -> grade`, grain OFF).
+  - True sliced 3D front-wall cutaways with thick cross-section rims and `#FFB347` warm interior lighting vs. cold `#6C8496` exterior storm; articulated cel-shaded characters with expressions; slam bounce/squash physics + `8 f` shake + seam bursts + prop continuity.
+  - Captions at **`31.5%` from bottom** (`9 px` `#0b0a0c` stroke + shadow), `1–2` words, `233–267 ms` holds, `1–2 f` bounce settle; visual reveals lead SFX by `0–2 f`.
+- **Style B (Secondary — 3D Dollhouse Dual-Tone Cutaway):**
+  - Minimal ink (`~1.5%`), warm tungsten/wood vs. cool indigo-violet lighting, `11–60 f` vertical elevator cranes, **ALL-CAPS** captions at **`40.3%` from bottom** (`433 ms` median holds).
+
+---
+
+## 4. Trilingual Broadcast Fonts & Voices
+- **Local Font Bundle (`E:\doordie\Workspace\fonts\`):**
+  - English (`en`): `Montserrat-ExtraBold.ttf`
+  - Hindi (`hi`, Devanagari): `NotoSansDevanagari-ExtraBold.ttf`
+  - Telugu (`te`): `NotoSansTelugu-ExtraBold.ttf`
+  - *(Windows `NirmalaB.ttf` as last-resort fallback; always verify rendered PNGs for zero tofu boxes and clean conjuncts/matras/guninthalu.)*
+- **TTS Voices (`edge-tts` / VoiceStudio CPU-safe):**
+  - `en`: `en-US-AndrewMultilingualNeural` (or `en-IN-PrabhatNeural`)
+  - `hi`: `hi-IN-MadhurNeural` (male) / `hi-IN-SwaraNeural` (female)
+  - `te`: `te-IN-MohanNeural` (male) / `te-IN-ShrutiNeural` (female)
+  - Always normalize spoken numbers/units per language (e.g., `"165 miles per hour"`), capture `WordBoundary` ms timestamps (with automatic `SentenceBoundary`/proportional fallback), and transcreate rather than literally translate.
+
+---
+
+## 5. Audio Spec & Hardware Constraints (8 GB RAM Windows)
+- **4-Bus Mix:** Bus 1 Broadcast VO (`highpass=f=80`, `+2dB@160Hz`, `+3dB@3.5kHz`, `+1.5dB@10kHz`, `volume=6dB`, `acompressor` 3:1, limiter) + Bus 2 interior-muffled (`~900 Hz`) stereo ambience + Bus 3 dense `earshot` foley (`1.3–1.5 hits/s`) + Bus 4 tension pulse with `0.35 s stop_down` silence before twists. Master final MP4 to **`-14.2 LUFS` / `-1.0 dBTP`**.
+- **8 GB RAM Render Lock:** Never install local Blender (offload heavy 3D to `Workspace/colab_t4_gpu_worker.ipynb`). Run only **ONE** heavy Chrome/HyperFrames/FFmpeg/VoiceStudio inference task at a time, set `TEMP`/`TMP`/`REMOTION_TMP=E:/doordie/remotion-tmp`, set `EARSHOT_THREADS=3`, keep film grain OFF, and clean `remotion-tmp` after export.
+- **Cloud / Mobile Sync:** No local Google Drive for Desktop mount was detected on this PC; connect Antigravity's official **Google Drive** plugin (`gdrive`) or install Google Drive for Desktop if automated upload of `Exports/*.mp4` to phone is wanted.

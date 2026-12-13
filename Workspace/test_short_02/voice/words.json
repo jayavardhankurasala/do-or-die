@@ -1,0 +1,712 @@
+{
+  "voice": "en-US-AndrewNeural",
+  "rate": "+5%",
+  "duration_s": 29.328,
+  "word_count": 88,
+  "words": [
+    {
+      "id": "w0",
+      "text": "If",
+      "start_ms": 100.0,
+      "end_ms": 290.46,
+      "start": 0.1,
+      "end": 0.2905
+    },
+    {
+      "id": "w1",
+      "text": "you",
+      "start_ms": 302.38,
+      "end_ms": 361.92,
+      "start": 0.3024,
+      "end": 0.3619
+    },
+    {
+      "id": "w2",
+      "text": "hide",
+      "start_ms": 373.79,
+      "end_ms": 600.0,
+      "start": 0.3738,
+      "end": 0.6
+    },
+    {
+      "id": "w3",
+      "text": "from",
+      "start_ms": 611.92,
+      "end_ms": 730.96,
+      "start": 0.6119,
+      "end": 0.731
+    },
+    {
+      "id": "w4",
+      "text": "a",
+      "start_ms": 742.88,
+      "end_ms": 802.42,
+      "start": 0.7429,
+      "end": 0.8024
+    },
+    {
+      "id": "w5",
+      "text": "Category",
+      "start_ms": 814.29,
+      "end_ms": 1361.91,
+      "start": 0.8143,
+      "end": 1.3619
+    },
+    {
+      "id": "w6",
+      "text": "5",
+      "start_ms": 1373.79,
+      "end_ms": 1742.83,
+      "start": 1.3738,
+      "end": 1.7428
+    },
+    {
+      "id": "w7",
+      "text": "hurricane",
+      "start_ms": 1754.75,
+      "end_ms": 2278.54,
+      "start": 1.7548,
+      "end": 2.2785
+    },
+    {
+      "id": "w8",
+      "text": "inside",
+      "start_ms": 2290.46,
+      "end_ms": 2659.5,
+      "start": 2.2905,
+      "end": 2.6595
+    },
+    {
+      "id": "w9",
+      "text": "a",
+      "start_ms": 2671.42,
+      "end_ms": 2719.04,
+      "start": 2.6714,
+      "end": 2.719
+    },
+    {
+      "id": "w10",
+      "text": "steel",
+      "start_ms": 2730.96,
+      "end_ms": 3076.21,
+      "start": 2.731,
+      "end": 3.0762
+    },
+    {
+      "id": "w11",
+      "text": "shipping",
+      "start_ms": 3088.08,
+      "end_ms": 3361.87,
+      "start": 3.0881,
+      "end": 3.3619
+    },
+    {
+      "id": "w12",
+      "text": "container",
+      "start_ms": 3373.79,
+      "end_ms": 3873.79,
+      "start": 3.3738,
+      "end": 3.8738
+    },
+    {
+      "id": "w13",
+      "text": "you",
+      "start_ms": 4195.25,
+      "end_ms": 4266.67,
+      "start": 4.1952,
+      "end": 4.2667
+    },
+    {
+      "id": "w14",
+      "text": "think",
+      "start_ms": 4278.58,
+      "end_ms": 4457.16,
+      "start": 4.2786,
+      "end": 4.4572
+    },
+    {
+      "id": "w15",
+      "text": "you're",
+      "start_ms": 4469.04,
+      "end_ms": 4564.29,
+      "start": 4.469,
+      "end": 4.5643
+    },
+    {
+      "id": "w16",
+      "text": "safe",
+      "start_ms": 4576.21,
+      "end_ms": 5028.59,
+      "start": 4.5762,
+      "end": 5.0286
+    },
+    {
+      "id": "w17",
+      "text": "But",
+      "start_ms": 5371.42,
+      "end_ms": 5561.88,
+      "start": 5.3714,
+      "end": 5.5619
+    },
+    {
+      "id": "w18",
+      "text": "165 miles",
+      "start_ms": 5573.79,
+      "end_ms": 6990.5,
+      "start": 5.5738,
+      "end": 6.9905
+    },
+    {
+      "id": "w19",
+      "text": "per",
+      "start_ms": 7002.38,
+      "end_ms": 7204.76,
+      "start": 7.0024,
+      "end": 7.2048
+    },
+    {
+      "id": "w20",
+      "text": "hour",
+      "start_ms": 7216.67,
+      "end_ms": 7478.59,
+      "start": 7.2167,
+      "end": 7.4786
+    },
+    {
+      "id": "w21",
+      "text": "winds",
+      "start_ms": 7490.46,
+      "end_ms": 7764.25,
+      "start": 7.4905,
+      "end": 7.7642
+    },
+    {
+      "id": "w22",
+      "text": "turn",
+      "start_ms": 7788.08,
+      "end_ms": 8026.16,
+      "start": 7.7881,
+      "end": 8.0262
+    },
+    {
+      "id": "w23",
+      "text": "a",
+      "start_ms": 8038.08,
+      "end_ms": 8073.79,
+      "start": 8.0381,
+      "end": 8.0738
+    },
+    {
+      "id": "w24",
+      "text": "hollow",
+      "start_ms": 8085.71,
+      "end_ms": 8466.67,
+      "start": 8.0857,
+      "end": 8.4667
+    },
+    {
+      "id": "w25",
+      "text": "steel",
+      "start_ms": 8478.58,
+      "end_ms": 8847.62,
+      "start": 8.4786,
+      "end": 8.8476
+    },
+    {
+      "id": "w26",
+      "text": "box",
+      "start_ms": 8859.54,
+      "end_ms": 9180.96,
+      "start": 8.8595,
+      "end": 9.181
+    },
+    {
+      "id": "w27",
+      "text": "into",
+      "start_ms": 9192.88,
+      "end_ms": 9407.17,
+      "start": 9.1929,
+      "end": 9.4072
+    },
+    {
+      "id": "w28",
+      "text": "a",
+      "start_ms": 9419.04,
+      "end_ms": 9490.46,
+      "start": 9.419,
+      "end": 9.4905
+    },
+    {
+      "id": "w29",
+      "text": "giant",
+      "start_ms": 9502.38,
+      "end_ms": 9883.34,
+      "start": 9.5024,
+      "end": 9.8833
+    },
+    {
+      "id": "w30",
+      "text": "sail",
+      "start_ms": 9895.25,
+      "end_ms": 10276.21,
+      "start": 9.8953,
+      "end": 10.2762
+    },
+    {
+      "id": "w31",
+      "text": "flipping",
+      "start_ms": 10550.0,
+      "end_ms": 10871.42,
+      "start": 10.55,
+      "end": 10.8714
+    },
+    {
+      "id": "w32",
+      "text": "it",
+      "start_ms": 10883.33,
+      "end_ms": 10954.75,
+      "start": 10.8833,
+      "end": 10.9548
+    },
+    {
+      "id": "w33",
+      "text": "across",
+      "start_ms": 10966.67,
+      "end_ms": 11300.0,
+      "start": 10.9667,
+      "end": 11.3
+    },
+    {
+      "id": "w34",
+      "text": "the",
+      "start_ms": 11311.92,
+      "end_ms": 11371.46,
+      "start": 11.3119,
+      "end": 11.3715
+    },
+    {
+      "id": "w35",
+      "text": "yard",
+      "start_ms": 11383.33,
+      "end_ms": 11728.58,
+      "start": 11.3833,
+      "end": 11.7286
+    },
+    {
+      "id": "w36",
+      "text": "So",
+      "start_ms": 12073.79,
+      "end_ms": 12276.17,
+      "start": 12.0738,
+      "end": 12.2762
+    },
+    {
+      "id": "w37",
+      "text": "you",
+      "start_ms": 12288.08,
+      "end_ms": 12371.41,
+      "start": 12.2881,
+      "end": 12.3714
+    },
+    {
+      "id": "w38",
+      "text": "bolt",
+      "start_ms": 12383.33,
+      "end_ms": 12633.33,
+      "start": 12.3833,
+      "end": 12.6333
+    },
+    {
+      "id": "w39",
+      "text": "steel",
+      "start_ms": 12645.25,
+      "end_ms": 12919.04,
+      "start": 12.6453,
+      "end": 12.919
+    },
+    {
+      "id": "w40",
+      "text": "straps",
+      "start_ms": 12930.96,
+      "end_ms": 13288.08,
+      "start": 12.931,
+      "end": 13.2881
+    },
+    {
+      "id": "w41",
+      "text": "into",
+      "start_ms": 13300.0,
+      "end_ms": 13430.96,
+      "start": 13.3,
+      "end": 13.431
+    },
+    {
+      "id": "w42",
+      "text": "deep",
+      "start_ms": 13442.88,
+      "end_ms": 13657.17,
+      "start": 13.4429,
+      "end": 13.6572
+    },
+    {
+      "id": "w43",
+      "text": "concrete",
+      "start_ms": 13669.04,
+      "end_ms": 14192.83,
+      "start": 13.669,
+      "end": 14.1928
+    },
+    {
+      "id": "w44",
+      "text": "piers",
+      "start_ms": 14204.75,
+      "end_ms": 14561.87,
+      "start": 14.2048,
+      "end": 14.5619
+    },
+    {
+      "id": "w45",
+      "text": "and",
+      "start_ms": 14573.79,
+      "end_ms": 14669.04,
+      "start": 14.5738,
+      "end": 14.669
+    },
+    {
+      "id": "w46",
+      "text": "bury",
+      "start_ms": 14680.96,
+      "end_ms": 14942.88,
+      "start": 14.681,
+      "end": 14.9429
+    },
+    {
+      "id": "w47",
+      "text": "the",
+      "start_ms": 14954.75,
+      "end_ms": 15038.08,
+      "start": 14.9548,
+      "end": 15.0381
+    },
+    {
+      "id": "w48",
+      "text": "floor",
+      "start_ms": 15050.0,
+      "end_ms": 15478.58,
+      "start": 15.05,
+      "end": 15.4786
+    },
+    {
+      "id": "w49",
+      "text": "That's",
+      "start_ms": 15823.79,
+      "end_ms": 16061.87,
+      "start": 15.8238,
+      "end": 16.0619
+    },
+    {
+      "id": "w50",
+      "text": "wind",
+      "start_ms": 16073.79,
+      "end_ms": 16288.08,
+      "start": 16.0738,
+      "end": 16.2881
+    },
+    {
+      "id": "w51",
+      "text": "anchoring",
+      "start_ms": 16300.0,
+      "end_ms": 16728.58,
+      "start": 16.3,
+      "end": 16.7286
+    },
+    {
+      "id": "w52",
+      "text": "Then",
+      "start_ms": 17073.79,
+      "end_ms": 17311.87,
+      "start": 17.0738,
+      "end": 17.3119
+    },
+    {
+      "id": "w53",
+      "text": "storm",
+      "start_ms": 17323.79,
+      "end_ms": 17609.5,
+      "start": 17.3238,
+      "end": 17.6095
+    },
+    {
+      "id": "w54",
+      "text": "surge",
+      "start_ms": 17621.42,
+      "end_ms": 17919.04,
+      "start": 17.6214,
+      "end": 17.919
+    },
+    {
+      "id": "w55",
+      "text": "floods",
+      "start_ms": 17954.75,
+      "end_ms": 18240.46,
+      "start": 17.9548,
+      "end": 18.2405
+    },
+    {
+      "id": "w56",
+      "text": "the",
+      "start_ms": 18252.38,
+      "end_ms": 18335.71,
+      "start": 18.2524,
+      "end": 18.3357
+    },
+    {
+      "id": "w57",
+      "text": "ground",
+      "start_ms": 18347.62,
+      "end_ms": 18740.5,
+      "start": 18.3476,
+      "end": 18.7405
+    },
+    {
+      "id": "w58",
+      "text": "so",
+      "start_ms": 19061.92,
+      "end_ms": 19157.17,
+      "start": 19.0619,
+      "end": 19.1572
+    },
+    {
+      "id": "w59",
+      "text": "you",
+      "start_ms": 19169.04,
+      "end_ms": 19288.08,
+      "start": 19.169,
+      "end": 19.2881
+    },
+    {
+      "id": "w60",
+      "text": "weld",
+      "start_ms": 19300.0,
+      "end_ms": 19526.21,
+      "start": 19.3,
+      "end": 19.5262
+    },
+    {
+      "id": "w61",
+      "text": "waterproof",
+      "start_ms": 19538.08,
+      "end_ms": 20038.08,
+      "start": 19.5381,
+      "end": 20.0381
+    },
+    {
+      "id": "w62",
+      "text": "hatches",
+      "start_ms": 20050.0,
+      "end_ms": 20573.79,
+      "start": 20.05,
+      "end": 20.5738
+    },
+    {
+      "id": "w63",
+      "text": "add",
+      "start_ms": 20811.92,
+      "end_ms": 20895.25,
+      "start": 20.8119,
+      "end": 20.8953
+    },
+    {
+      "id": "w64",
+      "text": "a",
+      "start_ms": 20907.12,
+      "end_ms": 20942.83,
+      "start": 20.9071,
+      "end": 20.9428
+    },
+    {
+      "id": "w65",
+      "text": "snorkel",
+      "start_ms": 20954.75,
+      "end_ms": 21359.5,
+      "start": 20.9548,
+      "end": 21.3595
+    },
+    {
+      "id": "w66",
+      "text": "vent",
+      "start_ms": 21371.42,
+      "end_ms": 21585.71,
+      "start": 21.3714,
+      "end": 21.5857
+    },
+    {
+      "id": "w67",
+      "text": "and",
+      "start_ms": 22002.38,
+      "end_ms": 22061.92,
+      "start": 22.0024,
+      "end": 22.0619
+    },
+    {
+      "id": "w68",
+      "text": "stock",
+      "start_ms": 22073.79,
+      "end_ms": 22359.5,
+      "start": 22.0738,
+      "end": 22.3595
+    },
+    {
+      "id": "w69",
+      "text": "supplies",
+      "start_ms": 22371.42,
+      "end_ms": 22764.3,
+      "start": 22.3714,
+      "end": 22.7643
+    },
+    {
+      "id": "w70",
+      "text": "inside",
+      "start_ms": 22776.21,
+      "end_ms": 23276.21,
+      "start": 22.7762,
+      "end": 23.2762
+    },
+    {
+      "id": "w71",
+      "text": "Now",
+      "start_ms": 23621.42,
+      "end_ms": 23835.71,
+      "start": 23.6214,
+      "end": 23.8357
+    },
+    {
+      "id": "w72",
+      "text": "you",
+      "start_ms": 23847.62,
+      "end_ms": 23954.74,
+      "start": 23.8476,
+      "end": 23.9547
+    },
+    {
+      "id": "w73",
+      "text": "survive",
+      "start_ms": 23966.67,
+      "end_ms": 24395.25,
+      "start": 23.9667,
+      "end": 24.3953
+    },
+    {
+      "id": "w74",
+      "text": "the",
+      "start_ms": 24407.12,
+      "end_ms": 24466.66,
+      "start": 24.4071,
+      "end": 24.4667
+    },
+    {
+      "id": "w75",
+      "text": "hurricane",
+      "start_ms": 24478.58,
+      "end_ms": 24990.5,
+      "start": 24.4786,
+      "end": 24.9905
+    },
+    {
+      "id": "w76",
+      "text": "easily",
+      "start_ms": 25038.08,
+      "end_ms": 25454.75,
+      "start": 25.0381,
+      "end": 25.4548
+    },
+    {
+      "id": "w77",
+      "text": "until",
+      "start_ms": 25740.46,
+      "end_ms": 25978.54,
+      "start": 25.7405,
+      "end": 25.9785
+    },
+    {
+      "id": "w78",
+      "text": "the",
+      "start_ms": 25990.46,
+      "end_ms": 26050.0,
+      "start": 25.9905,
+      "end": 26.05
+    },
+    {
+      "id": "w79",
+      "text": "storm",
+      "start_ms": 26061.92,
+      "end_ms": 26419.04,
+      "start": 26.0619,
+      "end": 26.419
+    },
+    {
+      "id": "w80",
+      "text": "passes",
+      "start_ms": 26430.96,
+      "end_ms": 26835.71,
+      "start": 26.431,
+      "end": 26.8357
+    },
+    {
+      "id": "w81",
+      "text": "and",
+      "start_ms": 26847.62,
+      "end_ms": 26919.04,
+      "start": 26.8476,
+      "end": 26.919
+    },
+    {
+      "id": "w82",
+      "text": "someone",
+      "start_ms": 26930.96,
+      "end_ms": 27276.21,
+      "start": 26.931,
+      "end": 27.2762
+    },
+    {
+      "id": "w83",
+      "text": "stacks",
+      "start_ms": 27288.08,
+      "end_ms": 27633.33,
+      "start": 27.2881,
+      "end": 27.6333
+    },
+    {
+      "id": "w84",
+      "text": "another",
+      "start_ms": 27645.25,
+      "end_ms": 27954.79,
+      "start": 27.6453,
+      "end": 27.9548
+    },
+    {
+      "id": "w85",
+      "text": "container",
+      "start_ms": 27966.67,
+      "end_ms": 28442.88,
+      "start": 27.9667,
+      "end": 28.4429
+    },
+    {
+      "id": "w86",
+      "text": "on",
+      "start_ms": 28454.75,
+      "end_ms": 28585.71,
+      "start": 28.4548,
+      "end": 28.5857
+    },
+    {
+      "id": "w87",
+      "text": "top",
+      "start_ms": 28597.62,
+      "end_ms": 28978.58,
+      "start": 28.5976,
+      "end": 28.9786
+    }
+  ]
+}

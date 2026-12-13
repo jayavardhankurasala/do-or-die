@@ -1,0 +1,186 @@
+[
+  {
+    "id": "pro_pop_in/knock",
+    "name": "sfx_cat5_pop",
+    "t_cue_s": 0.81,
+    "peak_s": 0.0129,
+    "t_start_s": 0.7971,
+    "gain_db": -7.5
+  },
+  {
+    "id": "whoosh_fast/whip",
+    "name": "sfx_whip1",
+    "t_cue_s": 5.36,
+    "peak_s": 0.1328,
+    "t_start_s": 5.2272,
+    "gain_db": -4.5
+  },
+  {
+    "id": "ui_pop/soft",
+    "name": "sfx_xray1_pop",
+    "t_cue_s": 7.98,
+    "peak_s": 0.0422,
+    "t_start_s": 7.9378,
+    "gain_db": -8.5
+  },
+  {
+    "id": "pro_pop_in/airy",
+    "name": "sfx_pip_pop",
+    "t_cue_s": 9.48,
+    "peak_s": 0.0146,
+    "t_start_s": 9.4654,
+    "gain_db": -7.0
+  },
+  {
+    "id": "pro_impact/deep",
+    "name": "sfx_flip_deep",
+    "t_cue_s": 10.55,
+    "peak_s": 0.2126,
+    "t_start_s": 10.3374,
+    "gain_db": -2.5
+  },
+  {
+    "id": "cut_hit/punch",
+    "name": "sfx_flip_punch",
+    "t_cue_s": 10.55,
+    "peak_s": 0.05,
+    "t_start_s": 10.5,
+    "gain_db": -5.0
+  },
+  {
+    "id": "whoosh_fast/reverse",
+    "name": "sfx_rew_whip",
+    "t_cue_s": 12.16,
+    "peak_s": 0.2216,
+    "t_start_s": 11.9384,
+    "gain_db": -5.0
+  },
+  {
+    "id": "cut_hit/sub",
+    "name": "sfx_anchor_sub",
+    "t_cue_s": 12.43,
+    "peak_s": 0.0218,
+    "t_start_s": 12.4082,
+    "gain_db": -5.0
+  },
+  {
+    "id": "metal/drop",
+    "name": "foley_metal_drop",
+    "t_cue_s": 13.0,
+    "peak_s": 0.0451,
+    "t_start_s": 12.9549,
+    "gain_db": -10.0
+  },
+  {
+    "id": "cut_hit/air",
+    "name": "sfx_bury_air",
+    "t_cue_s": 14.68,
+    "peak_s": 0.0432,
+    "t_start_s": 14.6368,
+    "gain_db": -7.5
+  },
+  {
+    "id": "pro_pop/boop",
+    "name": "sfx_anchor_pop",
+    "t_cue_s": 15.81,
+    "peak_s": 0.0009,
+    "t_start_s": 15.8091,
+    "gain_db": -7.5
+  },
+  {
+    "id": "pro_whoosh_big/windy",
+    "name": "sfx_wind_anchor",
+    "t_cue_s": 15.86,
+    "peak_s": 0.2497,
+    "t_start_s": 15.6102,
+    "gain_db": -8.5
+  },
+  {
+    "id": "splash/big",
+    "name": "foley_splash_big",
+    "t_cue_s": 17.55,
+    "peak_s": 0.0023,
+    "t_start_s": 17.5477,
+    "gain_db": -7.5
+  },
+  {
+    "id": "drip/bloop",
+    "name": "sfx_flood_bloop",
+    "t_cue_s": 18.0,
+    "peak_s": 0.029,
+    "t_start_s": 17.971,
+    "gain_db": -8.0
+  },
+  {
+    "id": "lock/latch",
+    "name": "foley_latch",
+    "t_cue_s": 19.28,
+    "peak_s": 0.0439,
+    "t_start_s": 19.2361,
+    "gain_db": -6.5
+  },
+  {
+    "id": "ui_pop/step",
+    "name": "sfx_hatch_pop",
+    "t_cue_s": 19.28,
+    "peak_s": 0.0445,
+    "t_start_s": 19.2355,
+    "gain_db": -8.0
+  },
+  {
+    "id": "pro_pop_in/round",
+    "name": "sfx_snorkel_pop",
+    "t_cue_s": 20.83,
+    "peak_s": 0.0192,
+    "t_start_s": 20.8108,
+    "gain_db": -7.5
+  },
+  {
+    "id": "pro_pop/bloop",
+    "name": "sfx_xray2_pop",
+    "t_cue_s": 21.92,
+    "peak_s": 0.0051,
+    "t_start_s": 21.9149,
+    "gain_db": -8.5
+  },
+  {
+    "id": "pro_whoosh_big/swell",
+    "name": "sfx_xray2_swell",
+    "t_cue_s": 21.95,
+    "peak_s": 0.3227,
+    "t_start_s": 21.6273,
+    "gain_db": -9.0
+  },
+  {
+    "id": "note/wind_chime",
+    "name": "foley_chime",
+    "t_cue_s": 25.85,
+    "peak_s": 0.0033,
+    "t_start_s": 25.8467,
+    "gain_db": -13.0
+  },
+  {
+    "id": "pro_riser/air_gate",
+    "name": "sfx_drop_riser",
+    "t_cue_s": 27.98,
+    "peak_s": 0.6264,
+    "t_start_s": 27.3536,
+    "gain_db": -7.5
+  },
+  {
+    "id": "impact/metal",
+    "name": "sfx_stack_metal",
+    "t_cue_s": 28.0,
+    "peak_s": 0.0361,
+    "t_start_s": 27.9639,
+    "gain_db": -2.0
+  },
+  {
+    "id": "impact/punch",
+    "name": "sfx_stack_punch",
+    "t_cue_s": 28.0,
+    "peak_s": 0.039,
+    "t_start_s": 27.961,
+    "gain_db": -3.0
+  }
+]

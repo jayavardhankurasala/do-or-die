@@ -1,0 +1,133 @@
+---
+name: studio-pipeline
+version: "2.0"
+description: Master v2.0 orchestrator for the 100%-free, zero-paid-API Trilingual (English, Hindi, Telugu) YouTube Shorts cinema pipeline in E:\doordie ("Script-in -> Retention-Engineered Trilingual MP4-out", 9.5-9.8/10 visual & audio craft). Coordinates cartoon-3d-short, hyperframes, hyperframes-registry, media-use, earshot, real-sound, and rea-video under 8 GB RAM Windows hardware discipline using full-FPS calibrated numbers from STYLE_BIBLE.md, motion.md, and References/style-notes.md.
+---
+
+# Studio Pipeline v2.0 (`/studio-pipeline`)
+
+End-to-end trilingual (`en`, `hi`, `te`) production pipeline inside `E:\doordie` delivering broadcast-grade `9:16` animated Shorts into `E:\doordie\Exports\<slug>_<lang>.mp4`, calibrated across `16,186` native reference frames (`References/style-notes.md`, `.agents/skills/cartoon-3d-short/references/STYLE_BIBLE.md`, `references/reports/motion.md`).
+
+---
+
+## 0. Hard Hardware Rules (8 GB RAM Windows PC)
+1. **Strict Sequential Stages (Never Overlap Heavy Engines):** NEVER run VoiceStudio/TTS inference and Chrome/HyperFrames rendering at the same time. Always flush VoiceStudio memory before launching any render.
+2. **Keep `C:\` Clean & Never Install Local Blender:** Always set `TEMP`, `TMP`, and `REMOTION_TMP` to `E:/doordie/remotion-tmp` (use forward slashes in JS configs). Use Tier 2 (`E:\doordie\Workspace\colab_t4_gpu_worker.ipynb`) whenever heavy Blender EEVEE/Cycles rendering is desired.
+3. **Zero Paid APIs & Commercial-Safe Audio Only:** Never call paid cloud TTS/video/SFX APIs. When using VoiceStudio, select only commercial-safe CPU engines (e.g., `audio.cpp` `dots.tts` SOAR / KittenTTS / PocketTTS—never CC-BY-NC default weights).
+4. **CPU-Only `earshot`:** Run `earshot` with `EARSHOT_THREADS=3`; keep optional `[listen]` models off unless requested.
+5. **Draft-First Rendering & Film Grain OFF:** Validate keyframes with `hyperframes snapshot` and draft renders before final encoding (`H.264 CRF 16–18`). Keep film grain OFF.
+
+---
+
+## 1. Video Engine — Two Tiers (No Local Blender Needed)
+
+### Tier 1 — Local Three.js Ultra (`~9.0–9.5/10`)
+1. **Geometry & Framing (`RoundedBoxGeometry` Mandatory):**
+   - Use beveled edges (`RoundedBoxGeometry` / extruded bevels — no sharp raw boxes) on containers, props, crates, vehicles, and furniture.
+   - Dynamic **`35–42°` 3/4 perspective camera choreography** (never flat orthographic side-on): orbit continuously across beats, crane down underground for foundation/pier cutaways, push in toward sliced interiors on supply reveals, and pull back high for finale twists (`0.15–0.35 %/f` push-in, `7–15 f` blur-free whip-pans, zero static holds `>= 4 f`).
+2. **`EffectComposer` Post-Processing Chain:**
+   - Ordered stack: `ink/outline pass -> grounded PCFSoftShadowMap + contact shadows -> subtle warm bloom (thr 1.0) on interior practicals/lightning -> NEUTRAL tone mapping -> calibrated Style A / Style B color grade` (MSAA 4, grain OFF).
+3. **Shaders, Atmospheric World & Cutaways:**
+   - **Custom GLSL Cel/Toon Ramp Shader:** Clean multi-band diffuse step ramp + subtle sky rim Fresnel lighting.
+   - **Animated Wavy Water Shader:** Scrolling procedural foam lines and shoreline soft foam edge (keeping sealed container interiors bone-dry with perimeter water geometry or stencil/depth cut).
+   - **True 3D Sliced Cutaways (No Ghost-Alpha Box):** Slide/slice exterior wall slabs cleanly to reveal a visible thick steel/concrete cross-section rim, inner structural ribs, and `#FFB347` warm practical interior lighting contrasting against cold `#6C8496` exterior storm light.
+   - **Atmospheric World & Prop Continuity:** Volumetric multi-puff storm clouds, brief horizon lightning flashes, distant low-contrast skyline/crane silhouettes, swaying pines, rain/debris particles, articulated cel-shaded character with expressive eyebrows/eyes/reactions, bounce/squash-stretch physics, 8-frame impact shake, seam dust bursts, and damaged/crushed prop continuity after slams.
+
+### Tier 2 — Free Colab T4 16 GB GPU Cloud Worker (`~9.8/10`)
+- Use `E:\doordie\Workspace\colab_t4_gpu_worker.ipynb` for headless Linux Blender (`EEVEE` / `Cycles` + `Freestyle` crisp ink) and optional GPU TTS on Google's free T4 GPU with zero Windows GPU/driver issues.
+- Download the clean 3D pass from Colab to `E:\doordie\Workspace\<slug>\render_3d\`, then composite language-specific captions (`en`, `hi`, `te`) and the 4-bus cinema mix locally in `E:\doordie`.
+
+---
+
+## 2. Audio Engine — 9.5–9.8/10 4-Bus Broadcast Cinema Mix
+
+Build 4 dedicated stereo buses at `48 kHz / 24-bit` synced via `words_<lang>.json` (`t_cue - peak_s` sample alignment):
+
+1. **Bus 1 — Broadcast VO:**
+   - Normalize spoken numbers/units/abbreviations per language before TTS (e.g., `"165 miles per hour"`, `"165 मील प्रति घंटा"`, `"గంటకు 165 మైళ్ల"`).
+   - Process via FFmpeg broadcast vocal chain:
+     `highpass=f=80,equalizer=f=160:t=q:w=1.2:g=2,equalizer=f=3500:t=q:w=1.2:g=3,equalizer=f=10000:t=q:w=1.2:g=1.5,volume=6dB,acompressor=threshold=-18dB:ratio=3:attack=5:release=60,alimiter=limit=0.89`
+2. **Bus 2 — Acoustic Ambience (Dynamic Interior Muffle):**
+   - Layered stereo wind/rain/room beds (`earshot make`), automatically filtered through a **`~900 Hz` low-pass muffle** during sealed/interior cutaway shots and opening bright outdoors, ducked gently under active narration.
+3. **Bus 3 — Dense `earshot` Foley (`1.3–1.5` hits/sec):**
+   - Physical foley (`steel creaks, clanks, thuds, water slosh, latch locks, UI badge ticks, 55 Hz sub-bass + heavy slam booms`), placed so visual reveals lead SFX peaks by **`0–2 frames` (`0–50 ms`)**.
+4. **Bus 4 — Escalating Tension Pulse + Silence Drop:**
+   - Subtle rising tension pulse across escalation beats with a crisp **`0.35 s` `stop_down` silence pocket** right before the twist punchline.
+- **Final Master Gate:** Two-pass BS.1770 / EBU R128 master locked to **`-14.2 LUFS` / `-1.0 dBTP`** (pre-limit AAC headroom to `-2.0` to `-2.2 dBTP` when transient slams coincide).
+
+---
+
+## 3. Trilingual Pipeline (`en`, `hi`, `te`)
+
+### A. Broadcast Font Bundle (`E:\doordie\Workspace\fonts\`)
+Always load local `@font-face` TTF files directly so HarfBuzz shapes English, Devanagari matras/conjuncts, and Telugu guninthalu/ottulu without tofu boxes:
+- **English (`en`) / Hinglish / Tenglish:** `Montserrat-ExtraBold.ttf` (fallback `NotoSans-ExtraBold.ttf`)
+- **Hindi (`hi`):** `NotoSansDevanagari-ExtraBold.ttf` (fallback `NirmalaB.ttf`)
+- **Telugu (`te`):** `NotoSansTelugu-ExtraBold.ttf` (fallback `NirmalaB.ttf`)
+
+### B. Transcreation (Never Literal Translation)
+Adapt every hook, escalation turn (*"If you X -> But problem -> So you upgrade -> That's named thing"*), and callback twist into natural, punchy conversational speech matching beat lengths so the same `30 s` 3D timeline plays seamlessly across all 3 languages:
+- **English (`en`):** Punchy YouTube Shorts narration (`"If you hide inside..."`).
+- **Hindi (`hi`):** Natural conversational Hindi (`"अगर आप कैटेगरी 5 तूफ़ान में..."`) or optional Hinglish mode (`"Agar aap Category 5 toofan mein..."`).
+- **Telugu (`te`):** Snappy spoken Telugu (`"మీరు కేటగిరీ 5 తుఫానులో..."`) or optional Tenglish mode (`"Meeru Category 5 cyclone lo..."`).
+
+### C. Voice Selection & Word-Timing Engine
+- **English:** `en-US-AndrewMultilingualNeural` (primary) or `en-IN-PrabhatNeural`
+- **Hindi:** `hi-IN-MadhurNeural` (male) / `hi-IN-SwaraNeural` (female)
+- **Telugu:** `te-IN-MohanNeural` (male) / `te-IN-ShrutiNeural` (female)
+- **Timing Rule:** Capture native `WordBoundary` millisecond offsets from `edge-tts`; if a voice yields `SentenceBoundary` only (zero `WordBoundary` chunks), automatically split sentence intervals proportionally across words (weighted by character/grapheme length) into `words_<lang>.json` so `1–2` word kinetic captions (`31.5%` bottom for Style A) remain locked to every beat.
+
+### D. Multilingual Outputs (`E:\doordie\Exports\`)
+Render the shared 3D visual base once (textless/language-neutral props), then composite language-specific HUD callouts, captions, and 4-bus mixes sequentially into:
+- `E:\doordie\Exports\<slug>_en.mp4`
+- `E:\doordie\Exports\<slug>_hi.mp4`
+- `E:\doordie\Exports\<slug>_te.mp4`
+
+---
+
+## 4. Calibrated Style Presets Reference
+- **Style A (3D Cel-Shaded Cutaway, Primary):** Lower-middle `31.5%` bottom captions, bold white sans/Indic ExtraBold with `9 px #0b0a0c` stroke + drop shadow, `233–267 ms` holds, `1–2 f` bounce settle, `7–15 f` whip-pans, `>>`/`<<` montage badges, golden-amber component highlight, true sliced cutaway reveal.
+- **Style B (3D Dollhouse Dual-Tone Cutaway, Secondary):** `40.3%` bottom ALL-CAPS captions, `433 ms` median holds, `11–60 f` vertical elevator cranes, warm tungsten vs cool indigo-blue contrast.
+
+---
+
+## 5. `/swarm` Team Mode (4-Worker Parallel + Render Mutex)
+
+When the user invokes `/swarm`, the Coordinator runs `title`/`add`/`status` on the shared board and assigns these 4 specialized workers:
+
+1. **`@script-i18n` (Script, Transcreation & Speech Timing):**
+   - Inspects `E:\doordie\Inputs\` or authors a viral Style A/B retention script (`script.md`), transcreates it idiomatically into English (`en`), Hindi (`hi`), and Telugu (`te`), normalizes numbers/abbreviations for speech, and generates `edge-tts` (or CPU-safe VoiceStudio + flush) audio + `words_<lang>.json` (`WordBoundary` ms timestamps with automatic proportional fallback).
+2. **`@scene-3d` (3D Visuals & Colab T4 Payload):**
+   - Authors the language-neutral Tier 1 Three.js Ultra scene (`RoundedBoxGeometry` / beveled edges, `EffectComposer` post-processing, custom GLSL cel-ramp + animated foam water shader, volumetric storm clouds + horizon lightning, true 3D sliced wall cutaway with warm `#FFB347` interior vs `#6C8496` exterior, articulated cel-shaded character with expressions, slam physics & prop continuity) OR prepares the `E:\doordie\Workspace\colab_t4_gpu_worker.ipynb` payload for Tier 2 headless Blender.
+3. **`@audio-mix` (4-Bus Broadcast Cinema Mix & Mastering):**
+   - Generates dense `earshot` SFX & foley (`EARSHOT_THREADS=3`, `1.3–1.5 hits/s`), builds the 4-bus stereo timeline (`Bus 1` VO EQ/comp/limiter, `Bus 2` exterior/interior `~900 Hz` muffled ambience, `Bus 3` peak-aligned foley `0–2 f` after visual reveals, `Bus 4` tension pulse + `0.35 s stop_down` silence before the twist), and locks the final master to **`-14.2 LUFS` / `-1.0 dBTP`**.
+4. **`@verifier` (Visual QA, Script Shaping & Stream Gate):**
+   - Runs `npx hyperframes check --json --safe-zone shorts`, captures and visually inspects **6 keyframe snapshots** plus all **3 language caption renders** (`en`, `hi`, `te`) for broken geometry, missing Devanagari/Telugu matras/guninthalu or tofu boxes, safe-zone overlaps, prop continuity, and final MP4 `ffprobe`/`ebur128` compliance. Rejects broken frames or out-of-spec audio before final export.
+
+### Strict 8 GB RAM Render Lock
+- **Parallel Safe Phase:** `@script-i18n` (transcreation + lightweight `edge-tts`), `@scene-3d` (code authoring), and `@audio-mix` (`earshot` SFX synthesis / audio stem mixing) may run concurrently in isolated scripts/folders.
+- **Exclusive Render Mutex:** The Coordinator MUST serialize heavy processes—**only ONE Chromium (`HyperFrames` / `chrome-headless-shell`), VoiceStudio inference, or FFmpeg H.264 encode may run at any instant**. Always set `TEMP`, `TMP`, and `REMOTION_TMP` to `E:/doordie/remotion-tmp`, keep film grain OFF, and purge `remotion-tmp` immediately after muxing.
+
+---
+
+## 6. Browser Control & Automated Visual QA
+
+- **Topic Research & Cloud UI (`browseros-neo` MCP, `http://127.0.0.1:9010/mcp`):**
+  - Used by `@research` / `@script-i18n` / `@verifier` for live web research (curiosity topics, scientific facts, Google Colab T4 execution, YouTube Shorts trend checks, or Freesound/Mixkit sourcing).
+  - Follow `browseros-neo` etiquette: name the session (`name_session`), isolate tasks into `<= 5` tabs, compose multi-step checks inside a single `run` call, and never bypass logins/CAPTCHAs. If `http://127.0.0.1:9010/mcp` is unreachable (`browser session not connected`), ask the user to start BrowserOS neo instead of faking browser actions.
+- **Offline Deterministic Visual QA (`chrome-headless-shell` + HyperFrames CLI):**
+  - Used locally by `@verifier` (`npx hyperframes snapshot`, `npx hyperframes check --json --safe-zone shorts`, and headless Chromium `--screenshot` over bundled `@font-face` TTFs in `E:\doordie\Workspace\fonts\`) to inspect keyframes and trilingual `1080x1920` captions cleanly with Chrome profiles quarantined inside `E:\doordie\remotion-tmp\`.
+
+---
+
+## 7. Mobile Delivery (`DoOrDie_Exports` via `gdrive` + Companion Portal)
+
+- **Google Drive Auto-Upload (`gdrive` CLI):**
+  - At the end of every `/studio-pipeline`, `/swarm`, or `/automation` run, upload every newly finished `E:\doordie\Exports\*.mp4` into the Google Drive folder `DoOrDie_Exports`:
+    1. Search for the folder: `gdrive readonly search --name-contains "DoOrDie_Exports"`. If absent, create it once with `gdrive mutate mkdir "DoOrDie_Exports"`.
+    2. Upload each deliverable: `gdrive mutate upload "E:\doordie\Exports\<slug>_<lang>.mp4" --parent <FOLDER_ID>`.
+    3. Fetch each Drive view URL (`gdrive readonly url <FILE_ID>`) and log the file names, LUFS/true peak metrics, and Drive links into `E:\doordie\Workspace\automation_log.md`.
+- **Local Mobile Companion Portal (`E:\doordie\Workspace\phone_portal.py`):**
+  - Run `E:\doordie\Workspace\start_phone_portal.bat` on demand to monitor `automation_log.md`, inspect `Inputs/` & `Exports/`, stream/download MP4s over Wi-Fi (`http://<LAN-IP>:8787`), or drop new scripts directly into `E:\doordie\Inputs\` behind the 4-digit PIN stored in `E:\doordie\Workspace\.portal_pin`.
+
+

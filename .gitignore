@@ -37,7 +37,9 @@ Workspace/whisper-cache/
 *.env
 *.key
 *.pem
-*secret*
+*secret*.json
+*secret*.txt
+*secret*.yml
 credentials*.json
 token*.json
 !Workspace/secrets/social_config.example.json

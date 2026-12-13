@@ -146,6 +146,17 @@ Route every stage through the single fastest, highest-craft local/cloud tool:
 | **SFX & Foley Synthesis** | **`earshot`** (`EARSHOT_THREADS=3`) | `real-sound` deterministic placer | `1.3–1.5 hits/s`, peak-aligned `0–2 f` after reveal |
 | **4-Bus Mix, Mastering & Mux** | **`Workspace/ffmpeg_master.py`** | Direct `ffmpeg` CLI (`loudnorm` + `ebur128`) | Bus 1 VO EQ/comp, `~900 Hz` interior muffle, `0.35 s stop_down`, `-14.2 LUFS` / `-1.0 dBTP`, CRF `16–17` `faststart` |
 | **Mobile Delivery & Monitoring** | **`gdrive` (`DoOrDie_Exports`)** + **`Workspace/phone_portal.py`** | Local `Exports/*.mp4` copy | Auto-logs Drive links to `automation_log.md`; PIN-gated Wi-Fi preview |
+| **Social Publishing (Optional)** | **`/social-publisher`** (`Workspace/publish_social.py`) | Manual upload from `DoOrDie_Exports` | Official YouTube Data v3 + Meta Graph Reels API (`--dry-run` first) |
+
+---
+
+## 9. Optional Stage 8 — Trilingual Social Publishing (`/social-publisher`)
+
+When ready to publish exported trilingual Shorts (`Exports\<slug>_{en,hi,te}.mp4`):
+1. Author localized `Workspace\<slug>\metadata_{en,hi,te}.json` (`title <= 100 chars` with `#Shorts`, native descriptions, tags, and Instagram captions).
+2. Validate all 6 language/platform slots with `python E:\doordie\Workspace\publish_social.py --publish <slug> --langs en,hi,te --platforms youtube,instagram --dry-run`.
+3. Only upload live when explicitly requested by the user and after credentials in `Workspace\secrets\social_config.json` are configured.
+
 
 
 

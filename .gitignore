@@ -28,6 +28,9 @@ Exports/
 # Secrets, PINs & Local Model Caches
 .portal_pin
 Workspace/.portal_pin
+Workspace/secrets/*
+token_yt_*.json
+social_config.json
 Workspace/whisper-cache/
 .env
 .env.*
@@ -37,6 +40,7 @@ Workspace/whisper-cache/
 *secret*
 credentials*.json
 token*.json
+!Workspace/secrets/social_config.example.json
 
 # Node / Python Caches
 node_modules/

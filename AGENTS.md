@@ -26,6 +26,7 @@ Automated, 100%-free, zero-paid-API **"Script-in → Retention-Engineered Trilin
 9. `rea-video` — Shot-by-shot reverse-engineering for new reference videos.
 10. `reverse-any-video` — Rebuild a reference video as an editable HyperFrames project.
 11. `style-sampling` — Author new episodes matching a proven reference visual style.
+12. `social-publisher` — Official trilingual YouTube Shorts (3 channels) & Instagram Reels (3 accounts) publisher (`Workspace/publish_social.py`).
 
 ---
 
@@ -70,4 +71,5 @@ Automated, 100%-free, zero-paid-API **"Script-in → Retention-Engineered Trilin
 - **SFX & Foley:** `earshot` (`EARSHOT_THREADS=3`, `1.3–1.5 hits/s`, peak-aligned `0–2 f` behind visuals)
 - **4-Bus Master & Mux:** `Workspace/ffmpeg_master.py` (Bus 1 VO EQ/comp, `~900 Hz` interior muffle, `0.35 s stop_down`, 2-pass `-14.2 LUFS` / `-1.0 dBTP`, CRF `16–17` `faststart`)
 - **Mobile Delivery:** `gdrive` (`DoOrDie_Exports` -> `Workspace/automation_log.md`) + `Workspace/phone_portal.py` (`http://<LAN-IP>:8787`, PIN in `.portal_pin`)
+- **Social Publishing (Stage 8, Optional):** `/social-publisher` (`Workspace/publish_social.py` -> 3 YT channels + 3 IG Reels accounts, `--dry-run` preflight)
 

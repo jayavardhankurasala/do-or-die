@@ -36,6 +36,7 @@ Automated, 100%-free, zero-paid-API **"Script-in → Retention-Engineered Trilin
   - Mandatory `RoundedBoxGeometry` / beveled edges, `EffectComposer` post chain (`ink -> PCFSoftShadowMap + contact shadows -> subtle warm bloom -> NEUTRAL tone map -> grade`, grain OFF).
   - True sliced 3D front-wall cutaways with thick cross-section rims and `#FFB347` warm interior lighting vs. cold `#6C8496` exterior storm; articulated cel-shaded characters with expressions; slam bounce/squash physics + `8 f` shake + seam bursts + prop continuity.
   - Captions at **`31.5%` from bottom** (`9 px` `#0b0a0c` stroke + shadow), `1–2` words, `233–267 ms` holds, `1–2 f` bounce settle; visual reveals lead SFX by `0–2 f`.
+  - **Subtle Diegetic Watermark (3D Object Stencil):** Never use a floating 2D corner/screen overlay. Stamp the matching channel handle (`en`: `@cosmos-en`, `hi`: `@gamma-hin`, `te`: `@cosmos-tel`) directly onto the procedural `CanvasTexture` of ONE hero 3D object (container rib, hull plate, or supply crate/desk prop) using a small crisp monospace/industrial stencil matched to the surface tone at **12%–18% opacity**, placed safely inside the central 3/4 view.
 - **Style B (Secondary — 3D Dollhouse Dual-Tone Cutaway):**
   - Minimal ink (`~1.5%`), warm tungsten/wood vs. cool indigo-violet lighting, `11–60 f` vertical elevator cranes, **ALL-CAPS** captions at **`40.3%` from bottom** (`433 ms` median holds).
 

@@ -13,6 +13,12 @@ FONT_FILES = {
     "te": ("TeluguCap", "assets/fonts/NotoSansTelugu-ExtraBold.ttf"),
 }
 
+CHANNEL_HANDLES = {
+    "en": "@cosmos-en",
+    "hi": "@gamma-hin",
+    "te": "@cosmos-tel",
+}
+
 # Localized HUD copy (short crisp callouts matching Style A + user brief)
 HUD_COPY = {
     "en": {
@@ -280,6 +286,8 @@ def make_index_html(lang: str, cues: dict) -> str:
     dur = cues["duration"]
     copy = HUD_COPY[lang]
     c_json = json.dumps(cues)
+    channel_handle = CHANNEL_HANDLES.get(lang, "@cosmos-en")
+    channel_json = json.dumps(channel_handle)
 
     t_b1_drop = cues["beat1_drop"]
     t_b1_crush = cues["beat1_crush"]
@@ -674,6 +682,7 @@ def make_index_html(lang: str, cues: dict) -> str:
       import {{ OutputPass }} from "three/addons/postprocessing/OutputPass.js";
 
       const CUES = {c_json};
+      const CHANNEL_HANDLE = {channel_json};
 
       const canvas = document.getElementById("scene3d");
       const renderer = new THREE.WebGLRenderer({{ canvas, antialias: true, powerPreference: "high-performance" }});
@@ -855,6 +864,59 @@ def make_index_html(lang: str, cues: dict) -> str:
         return tex;
       }}
       const titaniumTex = makeRivetTex();
+
+      function makeSkirtTex(handle) {{
+        const c = document.createElement("canvas");
+        c.width = 1024;
+        c.height = 256;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#5c6d7e";
+        ctx.fillRect(0, 0, 1024, 256);
+        // Panel seams matching titaniumTex scale across the curved hull skirt
+        ctx.strokeStyle = "rgba(11, 10, 12, 0.42)";
+        ctx.lineWidth = 4;
+        for (let x = 0; x <= 1024; x += 256) {{
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 256); ctx.stroke();
+        }}
+        for (let y = 0; y <= 256; y += 128) {{
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1024, y); ctx.stroke();
+        }}
+        // Rivets along panel seams
+        for (let y = 18; y < 256; y += 128) {{
+          for (let x = 22; x < 1024; x += 36) {{
+            ctx.fillStyle = "#8ca0b3";
+            ctx.beginPath(); ctx.arc(x, y, 4.2, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "rgba(11,10,12,0.5)";
+            ctx.beginPath(); ctx.arc(x + 1.5, y + 1.5, 4.2, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#a3b5c7";
+            ctx.beginPath(); ctx.arc(x, y, 3.5, 0, Math.PI * 2); ctx.fill();
+          }}
+        }}
+        // Subtle diegetic industrial stencil on front-left lower titanium hull plate (18% opacity)
+        ctx.save();
+        const px = 252, py = 156, pw = 220, ph = 54;
+        ctx.strokeStyle = "rgba(11, 10, 12, 0.16)";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(px, py, pw, ph);
+        ctx.strokeStyle = "rgba(235, 242, 250, 0.14)";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(px + 2, py + 2, pw - 4, ph - 4);
+        ctx.font = "700 24px ui-monospace, 'Cascadia Mono', Consolas, monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "rgba(11, 10, 12, 0.18)";
+        ctx.fillText(handle, px + pw / 2 + 1, py + ph / 2 + 1);
+        ctx.fillStyle = "rgba(235, 242, 250, 0.18)";
+        ctx.fillText(handle, px + pw / 2, py + ph / 2);
+        ctx.restore();
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.ClampToEdgeWrapping;
+        tex.wrapT = THREE.ClampToEdgeWrapping;
+        tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
+      }}
+      const tiSkirtMat = celMat(0xffffff, {{ map: makeSkirtTex(CHANNEL_HANDLE) }});
 
       // -----------------------------------------------------------
       // Abyssal Lighting + PCFSoftShadowMap
@@ -1166,7 +1228,7 @@ def make_index_html(lang: str, cues: dict) -> str:
       const lowerSkirt = addMesh(
         shellPivot,
         new THREE.CylinderGeometry(1.94, 1.64, 0.86, 24, 1, false, -Math.PI * 0.34, Math.PI * 0.68),
-        tiOuterMat,
+        tiSkirtMat,
         [0, -1.14, 0.12],
         1.022
       );

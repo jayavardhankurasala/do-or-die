@@ -157,6 +157,17 @@ When ready to publish exported trilingual Shorts (`Exports\<slug>_{en,hi,te}.mp4
 2. Validate all 6 language/platform slots with `python E:\doordie\Workspace\publish_social.py --publish <slug> --langs en,hi,te --platforms youtube,instagram --dry-run`.
 3. Only upload live when explicitly requested by the user and after credentials in `Workspace\secrets\social_config.json` are configured.
 
+---
+
+## Subtle Diegetic Watermark (3D Object Stencil)
+
+- **Never** use a floating 2D corner/screen overlay watermark.
+- Automatically stamp the matching channel handle onto the procedural `CanvasTexture` of **ONE hero 3D object** in the scene (e.g., stenciled onto a shipping container rib, engraved on a Bathysphere titanium hull plate, or printed on a supply crate/desk prop):
+  - `en`: `@cosmos-en`
+  - `hi`: `@gamma-hin`
+  - `te`: `@cosmos-tel`
+- **Style:** Small, crisp monospace/industrial stencil font, matched to the object's surface tone at **12%–18% opacity** (subtle engraved/painted look—invisible at a glance, clearly readable when inspected closely, and placed safely inside the central 3/4 view so it cannot be cropped out).
+
 
 
 

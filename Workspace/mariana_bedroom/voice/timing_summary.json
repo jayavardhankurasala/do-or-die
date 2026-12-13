@@ -1,0 +1,293 @@
+{
+  "en": {
+    "lang": "en",
+    "voice": "en-US-AndrewMultilingualNeural",
+    "vo_wav": "voice/vo_en.wav",
+    "words_json": "voice/words_en.json",
+    "vo_duration_s": 48.408,
+    "recommended_total_duration_s": 48.733,
+    "beats": [
+      {
+        "beat": 1,
+        "name": "hook_crunch",
+        "label": "Hook + crunch",
+        "start_s": 0.0,
+        "end_s": 9.738,
+        "cues": {
+          "bedroom_drop_s": 0.095,
+          "crunch_start_s": 3.714,
+          "crunch_end_s": 4.702,
+          "psi_card_start_s": 7.988,
+          "psi_card_end_s": 9.738
+        }
+      },
+      {
+        "beat": 2,
+        "name": "bathysphere_cutaway",
+        "label": "Bathysphere cutaway",
+        "start_s": 9.928,
+        "end_s": 16.071,
+        "speech_start_s": 10.119
+      },
+      {
+        "beat": 3,
+        "name": "life_support",
+        "label": "Life support under floor",
+        "start_s": 16.25,
+        "end_s": 25.488,
+        "speech_start_s": 16.429,
+        "cues": {
+          "bolt_tanks_start_s": 19.833,
+          "bolt_tanks_end_s": 23.738
+        }
+      },
+      {
+        "beat": 4,
+        "name": "geothermal_vent",
+        "label": "Geothermal vent + cable",
+        "start_s": 25.684,
+        "end_s": 38.941,
+        "speech_start_s": 25.881,
+        "cues": {
+          "cable_hook_start_s": 32.833,
+          "cable_hook_end_s": 34.988
+        }
+      },
+      {
+        "beat": 5,
+        "name": "cozy_abyss",
+        "label": "Cozy abyss + anglerfish",
+        "start_s": 39.131,
+        "end_s": 42.179,
+        "speech_start_s": 39.321
+      },
+      {
+        "beat": 6,
+        "name": "twist_bonk",
+        "label": "Silence drop + phone popup + anglerfish bonk",
+        "start_s": 42.272,
+        "end_s": 48.733,
+        "speech_start_s": 42.702,
+        "speech_end_s": 48.083,
+        "cues": {
+          "stop_down_start_s": 42.272,
+          "stop_down_duration_s": 0.35,
+          "phone_popup_s": 43.131,
+          "anglerfish_bonk_s": 48.133
+        }
+      }
+    ],
+    "audio_windows": {
+      "interior_muffle_900hz": [
+        [
+          9.928,
+          25.488
+        ],
+        [
+          39.131,
+          48.733
+        ]
+      ],
+      "stop_downs": [
+        [
+          42.272,
+          0.35
+        ]
+      ]
+    }
+  },
+  "hi": {
+    "lang": "hi",
+    "voice": "hi-IN-MadhurNeural",
+    "vo_wav": "voice/vo_hi.wav",
+    "words_json": "voice/words_hi.json",
+    "vo_duration_s": 64.464,
+    "recommended_total_duration_s": 64.464,
+    "beats": [
+      {
+        "beat": 1,
+        "name": "hook_crunch",
+        "label": "Hook + crunch",
+        "start_s": 0.0,
+        "end_s": 12.393,
+        "cues": {
+          "bedroom_drop_s": 0.098,
+          "crunch_start_s": 6.49,
+          "crunch_end_s": 7.419,
+          "psi_card_start_s": 9.333,
+          "psi_card_end_s": 11.298
+        }
+      },
+      {
+        "beat": 2,
+        "name": "bathysphere_cutaway",
+        "label": "Bathysphere cutaway",
+        "start_s": 12.869,
+        "end_s": 20.679,
+        "speech_start_s": 13.345
+      },
+      {
+        "beat": 3,
+        "name": "life_support",
+        "label": "Life support under floor",
+        "start_s": 21.102,
+        "end_s": 33.0,
+        "speech_start_s": 21.524,
+        "cues": {
+          "bolt_tanks_start_s": 26.631,
+          "bolt_tanks_end_s": 30.738
+        }
+      },
+      {
+        "beat": 4,
+        "name": "geothermal_vent",
+        "label": "Geothermal vent + cable",
+        "start_s": 33.471,
+        "end_s": 50.119,
+        "speech_start_s": 33.941,
+        "cues": {
+          "cable_hook_start_s": 44.536,
+          "cable_hook_end_s": 45.452
+        }
+      },
+      {
+        "beat": 5,
+        "name": "cozy_abyss",
+        "label": "Cozy abyss + anglerfish",
+        "start_s": 50.601,
+        "end_s": 54.881,
+        "speech_start_s": 51.083
+      },
+      {
+        "beat": 6,
+        "name": "twist_bonk",
+        "label": "Silence drop + phone popup + anglerfish bonk",
+        "start_s": 55.689,
+        "end_s": 64.464,
+        "speech_start_s": 56.119,
+        "speech_end_s": 63.5,
+        "cues": {
+          "stop_down_start_s": 55.689,
+          "stop_down_duration_s": 0.35,
+          "phone_popup_s": 58.524,
+          "anglerfish_bonk_s": 63.55
+        }
+      }
+    ],
+    "audio_windows": {
+      "interior_muffle_900hz": [
+        [
+          12.869,
+          33.0
+        ],
+        [
+          50.601,
+          64.464
+        ]
+      ],
+      "stop_downs": [
+        [
+          55.689,
+          0.35
+        ]
+      ]
+    }
+  },
+  "te": {
+    "lang": "te",
+    "voice": "te-IN-MohanNeural",
+    "vo_wav": "voice/vo_te.wav",
+    "words_json": "voice/words_te.json",
+    "vo_duration_s": 58.368,
+    "recommended_total_duration_s": 58.864,
+    "beats": [
+      {
+        "beat": 1,
+        "name": "hook_crunch",
+        "label": "Hook + crunch",
+        "start_s": 0.0,
+        "end_s": 10.452,
+        "cues": {
+          "bedroom_drop_s": 0.098,
+          "crunch_start_s": 5.193,
+          "crunch_end_s": 6.086,
+          "psi_card_start_s": 7.702,
+          "psi_card_end_s": 9.512
+        }
+      },
+      {
+        "beat": 2,
+        "name": "bathysphere_cutaway",
+        "label": "Bathysphere cutaway",
+        "start_s": 10.863,
+        "end_s": 18.143,
+        "speech_start_s": 11.274
+      },
+      {
+        "beat": 3,
+        "name": "life_support",
+        "label": "Life support under floor",
+        "start_s": 18.559,
+        "end_s": 29.917,
+        "speech_start_s": 18.976,
+        "cues": {
+          "bolt_tanks_start_s": 23.655,
+          "bolt_tanks_end_s": 27.845
+        }
+      },
+      {
+        "beat": 4,
+        "name": "geothermal_vent",
+        "label": "Geothermal vent + cable",
+        "start_s": 30.334,
+        "end_s": 45.917,
+        "speech_start_s": 30.75,
+        "cues": {
+          "cable_hook_start_s": 40.905,
+          "cable_hook_end_s": 41.738
+        }
+      },
+      {
+        "beat": 5,
+        "name": "cozy_abyss",
+        "label": "Cozy abyss + anglerfish",
+        "start_s": 46.328,
+        "end_s": 50.476,
+        "speech_start_s": 46.738
+      },
+      {
+        "beat": 6,
+        "name": "twist_bonk",
+        "label": "Silence drop + phone popup + anglerfish bonk",
+        "start_s": 50.868,
+        "end_s": 58.864,
+        "speech_start_s": 51.298,
+        "speech_end_s": 58.214,
+        "cues": {
+          "stop_down_start_s": 50.868,
+          "stop_down_duration_s": 0.35,
+          "phone_popup_s": 53.583,
+          "anglerfish_bonk_s": 58.264
+        }
+      }
+    ],
+    "audio_windows": {
+      "interior_muffle_900hz": [
+        [
+          10.863,
+          29.917
+        ],
+        [
+          46.328,
+          58.864
+        ]
+      ],
+      "stop_downs": [
+        [
+          50.868,
+          0.35
+        ]
+      ]
+    }
+  }
+}

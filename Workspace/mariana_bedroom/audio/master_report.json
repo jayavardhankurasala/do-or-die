@@ -1,0 +1,71 @@
+{
+  "en": {
+    "lang": "en",
+    "mix_wav": "E:\\doordie\\Workspace\\mariana_bedroom\\audio\\mix_en.wav",
+    "duration_s": 48.733,
+    "distinct_hits": 68,
+    "distinct_hits_per_s": 1.395,
+    "total_layer_placements": 82,
+    "integrated_lufs": -14.2,
+    "true_peak_dbtp": -1.5,
+    "lra_lu": 2.5,
+    "loudnorm": {
+      "input_i": "-19.42",
+      "input_tp": "0.02",
+      "input_lra": "4.20",
+      "input_thresh": "-29.64",
+      "output_i": "-14.28",
+      "output_tp": "-1.60",
+      "output_lra": "2.70",
+      "output_thresh": "-24.43",
+      "normalization_type": "dynamic",
+      "target_offset": "0.08"
+    }
+  },
+  "hi": {
+    "lang": "hi",
+    "mix_wav": "E:\\doordie\\Workspace\\mariana_bedroom\\audio\\mix_hi.wav",
+    "duration_s": 64.464,
+    "distinct_hits": 90,
+    "distinct_hits_per_s": 1.396,
+    "total_layer_placements": 104,
+    "integrated_lufs": -14.2,
+    "true_peak_dbtp": -1.5,
+    "lra_lu": 3.1,
+    "loudnorm": {
+      "input_i": "-18.64",
+      "input_tp": "0.01",
+      "input_lra": "3.60",
+      "input_thresh": "-29.04",
+      "output_i": "-14.23",
+      "output_tp": "-1.60",
+      "output_lra": "3.00",
+      "output_thresh": "-24.63",
+      "normalization_type": "dynamic",
+      "target_offset": "0.03"
+    }
+  },
+  "te": {
+    "lang": "te",
+    "mix_wav": "E:\\doordie\\Workspace\\mariana_bedroom\\audio\\mix_te.wav",
+    "duration_s": 58.864,
+    "distinct_hits": 82,
+    "distinct_hits_per_s": 1.393,
+    "total_layer_placements": 96,
+    "integrated_lufs": -14.2,
+    "true_peak_dbtp": -1.5,
+    "lra_lu": 2.7,
+    "loudnorm": {
+      "input_i": "-18.98",
+      "input_tp": "0.12",
+      "input_lra": "3.60",
+      "input_thresh": "-29.28",
+      "output_i": "-14.24",
+      "output_tp": "-1.60",
+      "output_lra": "2.70",
+      "output_thresh": "-24.54",
+      "normalization_type": "dynamic",
+      "target_offset": "0.04"
+    }
+  }
+}

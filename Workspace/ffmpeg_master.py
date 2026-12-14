@@ -7,6 +7,8 @@ import math
 import os
 import re
 import subprocess
+import sys
+import warnings
 from pathlib import Path
 
 import numpy as np
@@ -120,18 +122,52 @@ def mix_four_buses(
     return out_premix
 
 
-def master_two_pass(in_wav: Path, out_wav: Path, target_i: float = -14.2, target_tp: float = -1.3, target_lra: float = 7.0) -> dict:
-    """Two-pass BS.1770 / EBU R128 linear loudnorm master (leaves AAC overshoot margin via target_tp)."""
+def _parse_ebur_float(raw: str) -> float | None:
+    val = raw.strip().lower()
+    if val in ("-inf", "-infinity"):
+        return float("-inf")
+    if val in ("+inf", "inf", "infinity"):
+        return float("inf")
+    try:
+        return float(val)
+    except ValueError:
+        return None
+
+
+def master_two_pass(
+    in_wav: Path,
+    out_wav: Path,
+    target_i: float = -14.2,
+    target_tp: float = -1.3,
+    target_lra: float = 7.0,
+    strict_linear: bool = False,
+) -> dict:
+    """Two-pass BS.1770 / EBU R128 loudnorm master.
+
+    target_tp (-1.3 to -1.6 dBTP; build_audio uses -1.6/-2.0/-2.4 retry ladder) is the
+    pre-AAC WAV ceiling so that final AAC encoding in MP4 exports stays at or below -1.0 dBTP.
+    """
     dur = float(
         subprocess.check_output(
             ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(in_wav)],
-            env=_env(), text=True,
+            env=_env(),
+            text=True,
         ).strip()
     )
     fade_st = max(0.05, dur - 0.060)
     pre_af = f"highpass=f=28,afade=t=in:st=0:d=0.003,afade=t=out:st={fade_st:.3f}:d=0.060"
 
-    p1 = run_ffmpeg(["-i", str(in_wav), "-af", f"{pre_af},loudnorm=I={target_i}:TP={target_tp}:LRA={target_lra}:print_format=json", "-f", "null", "NUL"])
+    p1 = run_ffmpeg(
+        [
+            "-i",
+            str(in_wav),
+            "-af",
+            f"{pre_af},loudnorm=I={target_i}:TP={target_tp}:LRA={target_lra}:print_format=json",
+            "-f",
+            "null",
+            os.devnull,
+        ]
+    )
     m1 = re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", p1.stderr, flags=re.S)
     if not m1:
         raise RuntimeError("Failed to parse pass 1 loudnorm JSON")
@@ -146,20 +182,49 @@ def master_two_pass(in_wav: Path, out_wav: Path, target_i: float = -14.2, target
     out_wav.parent.mkdir(parents=True, exist_ok=True)
     p2 = run_ffmpeg(["-i", str(in_wav), "-af", af2, "-ar", str(SR), "-ac", "2", "-c:a", "pcm_s24le", str(out_wav)])
     m2 = re.search(r"\{[^{}]*\"output_i\"[^{}]*\}", p2.stderr, flags=re.S)
-    return json.loads(m2.group(0)) if m2 else {}
+    if not m2:
+        raise RuntimeError("Failed to parse pass 2 loudnorm JSON")
+    out = json.loads(m2.group(0))
+    if out.get("normalization_type") == "dynamic":
+        msg = (
+            f"loudnorm fell back to dynamic normalization (input_i={out.get('input_i')}, "
+            f"input_tp={out.get('input_tp')}, target_tp={target_tp})"
+        )
+        if strict_linear:
+            raise RuntimeError(msg)
+        warnings.warn(msg, RuntimeWarning, stacklevel=2)
+    return out
+
+
+def parse_ebur128_output(stderr_text: str, file_label: str = "") -> dict:
+    """Parse ffmpeg ebur128 stderr output including -inf/+inf edge values."""
+    m_i = re.search(r"Integrated loudness:\s+I:\s+([+-]?(?:[\d.]+|inf))\s+LUFS", stderr_text, flags=re.IGNORECASE)
+    m_tp = re.search(r"True peak:\s+Peak:\s+([+-]?(?:[\d.]+|inf))\s+dBFS", stderr_text, flags=re.IGNORECASE)
+    m_lra = re.search(r"Loudness range:\s+LRA:\s+([+-]?(?:[\d.]+|inf))\s+LU", stderr_text, flags=re.IGNORECASE)
+    return {
+        "file": file_label,
+        "integrated_lufs": _parse_ebur_float(m_i.group(1)) if m_i else None,
+        "true_peak_dbtp": _parse_ebur_float(m_tp.group(1)) if m_tp else None,
+        "lra_lu": _parse_ebur_float(m_lra.group(1)) if m_lra else None,
+    }
 
 
 def measure_media(path: Path) -> dict:
-    eb = run_ffmpeg(["-nostats", "-i", str(path), "-vn", "-af", "ebur128=peak=true", "-f", "null", "NUL"])
-    m_i = re.search(r"Integrated loudness:\s+I:\s+([-\d.]+)\s+LUFS", eb.stderr)
-    m_tp = re.search(r"True peak:\s+Peak:\s+([-\d.]+)\s+dBFS", eb.stderr)
-    m_lra = re.search(r"Loudness range:\s+LRA:\s+([-\d.]+)\s+LU", eb.stderr)
-    return {
-        "file": str(path),
-        "integrated_lufs": float(m_i.group(1)) if m_i else None,
-        "true_peak_dbtp": float(m_tp.group(1)) if m_tp else None,
-        "lra_lu": float(m_lra.group(1)) if m_lra else None,
-    }
+    eb = run_ffmpeg(["-nostats", "-i", str(path), "-vn", "-af", "ebur128=peak=true", "-f", "null", os.devnull])
+    return parse_ebur128_output(eb.stderr, file_label=str(path))
+
+
+def assert_broadcast_master(metrics: dict) -> tuple[bool, str]:
+    """Check integrated loudness within -14.2 +/- 0.3 LUFS and true peak <= -1.0 dBTP."""
+    lufs = metrics.get("integrated_lufs")
+    tp = metrics.get("true_peak_dbtp")
+    if lufs is None or tp is None or not math.isfinite(lufs) or not math.isfinite(tp):
+        return False, f"Invalid non-finite loudness metrics: I={lufs}, TP={tp}"
+    if abs(lufs + 14.2) > 0.3:
+        return False, f"Integrated loudness {lufs} LUFS outside -14.2 +/- 0.3 LUFS"
+    if tp > -1.0:
+        return False, f"True peak {tp} dBTP exceeds -1.0 dBTP ceiling"
+    return True, "OK"
 
 
 def mux_faststart(video_mp4: Path, audio_wav: Path, out_mp4: Path, crf: int = 17, stream_copy_video: bool = False) -> dict:
@@ -198,6 +263,12 @@ def main():
 
     p_v = sub.add_parser("verify", help="Measure LUFS & true peak via ebur128")
     p_v.add_argument("input", type=Path)
+    p_v.add_argument(
+        "--assert",
+        dest="assert_ok",
+        action="store_true",
+        help="Exit non-zero unless -14.2+/-0.3 LUFS and TP<=-1.0 dBTP",
+    )
 
     args = ap.parse_args()
     if args.cmd == "vo":
@@ -210,7 +281,13 @@ def main():
     elif args.cmd == "mux":
         print(json.dumps(mux_faststart(args.video, args.audio, args.output, crf=args.crf, stream_copy_video=args.copy_video), indent=2))
     elif args.cmd == "verify":
-        print(json.dumps(measure_media(args.input), indent=2))
+        metrics = measure_media(args.input)
+        print(json.dumps(metrics, indent=2))
+        if args.assert_ok:
+            ok, reason = assert_broadcast_master(metrics)
+            if not ok:
+                print(f"[ASSERT FAILED] {reason}", file=sys.stderr)
+                sys.exit(1)
 
 
 if __name__ == "__main__":

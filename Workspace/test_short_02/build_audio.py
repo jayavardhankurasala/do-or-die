@@ -113,7 +113,7 @@ def ffmpeg_two_pass_master(in_wav: Path, out_wav: Path, target_i: float = -14.2,
             "ffmpeg", "-y", "-hide_banner", "-i", str(in_wav),
             "-af", f"highpass=f=28,afade=t=in:st=0:d=0.003,afade=t=out:st={DUR_S - 0.060:.3f}:d=0.060,"
                    f"loudnorm=I={target_i}:TP={target_tp}:LRA={target_lra}:print_format=json",
-            "-f", "null", "NUL",
+            "-f", "null", os.devnull,
         ],
         env=ENV, capture_output=True, text=True,
     )

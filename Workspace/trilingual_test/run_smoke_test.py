@@ -239,7 +239,7 @@ def measure_wav(wav_path: Path) -> tuple[float, float, float]:
         ).strip()
     )
     eb = subprocess.run(
-        ["ffmpeg", "-hide_banner", "-nostats", "-i", str(wav_path), "-vn", "-af", "ebur128=peak=true", "-f", "null", "NUL"],
+        ["ffmpeg", "-hide_banner", "-nostats", "-i", str(wav_path), "-vn", "-af", "ebur128=peak=true", "-f", "null", os.devnull],
         env=ENV,
         capture_output=True,
         text=True,

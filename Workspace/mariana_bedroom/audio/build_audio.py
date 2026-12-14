@@ -3,50 +3,31 @@
 
 import argparse
 import json
-import math
-import os
-import subprocess
 import sys
 from pathlib import Path
 
 import numpy as np
 import soundfile as sf
-from scipy import signal
 
-WORKSPACE_DIR = Path(r"E:\doordie\Workspace")
+WORKSPACE_DIR = Path(__file__).resolve().parent.parent.parent
+if str(WORKSPACE_DIR) not in sys.path:
+    sys.path.insert(0, str(WORKSPACE_DIR))
+import ffmpeg_master  # noqa: E402
+from lib.audio_utils import SR, add_at, db2amp, fade_edges, loop_fill  # noqa: E402
+from lib.config import ALL_LANGS, resolve_target_langs  # noqa: E402
+from lib.paths import configure_temp_env  # noqa: E402
+from lib.schemas import validate_json  # noqa: E402
+
 ROOT = WORKSPACE_DIR / "mariana_bedroom"
 VOICE_DIR = ROOT / "voice"
 AUDIO_DIR = ROOT / "audio"
 RAW_DIR = AUDIO_DIR / "raw"
 
-sys.path.insert(0, str(WORKSPACE_DIR))
-import ffmpeg_master  # noqa: E402
-
-SR = 48000
 FPS = 30.0
 # Visual leads SFX peak by 1 frame (within required 0-2 frames = 0..66.7ms)
 VISUAL_LEAD_S = 1.0 / FPS  # 0.0333 s
 
-os.environ["TEMP"] = "E:/doordie/remotion-tmp"
-os.environ["TMP"] = "E:/doordie/remotion-tmp"
-os.environ["EARSHOT_THREADS"] = "3"
-
-
-def db2amp(db: float) -> float:
-    return 10.0 ** (db / 20.0)
-
-
-def fade_edges(x: np.ndarray, in_s: float = 0.004, out_s: float = 0.018) -> np.ndarray:
-    y = x.copy()
-    ni = min(len(y), int(in_s * SR))
-    if ni > 1:
-        t = np.linspace(0.0, np.pi, ni)
-        y[:ni] *= (0.5 * (1.0 - np.cos(t)))[:, None]
-    no = min(len(y), int(out_s * SR))
-    if no > 1:
-        t = np.linspace(0.0, np.pi, no)
-        y[-no:] *= (0.5 * (1.0 + np.cos(t)))[:, None]
-    return y
+configure_temp_env()
 
 
 def load_raw_clip(name: str, manifest: dict) -> tuple[np.ndarray, float]:
@@ -58,54 +39,12 @@ def load_raw_clip(name: str, manifest: dict) -> tuple[np.ndarray, float]:
     return clip, peak_s
 
 
-def loop_fill(x: np.ndarray, total_samples: int, xfade_s: float = 1.0) -> np.ndarray:
-    xf = min(len(x) // 4, int(xfade_s * SR))
-    step = max(1, len(x) - xf)
-    out = np.zeros((total_samples, 2), dtype=np.float64)
-    pos = 0
-    while pos < total_samples:
-        chunk = x.copy()
-        if pos > 0 and xf > 1:
-            t = np.linspace(0.0, np.pi, xf)
-            chunk[:xf] *= (0.5 * (1.0 - np.cos(t)))[:, None]
-        if pos + len(chunk) < total_samples and xf > 1:
-            t = np.linspace(0.0, np.pi, xf)
-            chunk[-xf:] *= (0.5 * (1.0 + np.cos(t)))[:, None]
-        end = min(total_samples, pos + len(chunk))
-        out[pos:end] += chunk[: end - pos]
-        pos += step
-    return out
-
-
 def window_env(t_axis: np.ndarray, windows: list[tuple[float, float]], fade_s: float = 0.20) -> np.ndarray:
     env = np.zeros(len(t_axis), dtype=np.float64)
     for t0, t1 in windows:
         w = np.minimum(np.clip((t_axis - t0) / fade_s, 0.0, 1.0), np.clip((t1 - t_axis) / fade_s, 0.0, 1.0))
         env = np.maximum(env, w)
     return env
-
-
-def add_at(bus: np.ndarray, clip: np.ndarray, t_start_s: float, gain_db: float = 0.0, stop_window: tuple[float, float] | None = None):
-    s0 = int(round(t_start_s * SR))
-    g = db2amp(gain_db)
-    c = fade_edges(clip, 0.003, 0.018) * g
-    if s0 < 0:
-        c = c[-s0:]
-        s0 = 0
-    if s0 >= len(bus) or len(c) == 0:
-        return
-    n = min(len(c), len(bus) - s0)
-    seg = c[:n].copy()
-    if stop_window is not None:
-        sw0, sw1 = stop_window
-        a0 = int(round(sw0 * SR)) - s0
-        a1 = int(round(sw1 * SR)) - s0
-        # Zero/fade anything entering the stop_down pocket
-        ov0 = max(0, a0)
-        ov1 = min(n, a1)
-        if ov1 > ov0:
-            seg[ov0:ov1] = 0.0
-    bus[s0 : s0 + n] += seg
 
 
 def build_ambience_bus(
@@ -196,6 +135,7 @@ def build_sfx_bus(
     words: list[dict],
     duration_s: float,
     manifest: dict,
+    density_mode: str = "legacy",
 ) -> tuple[np.ndarray, list[dict]]:
     """Bus 3: Dense earshot foley (1.3-1.5 hits/s) peak-aligned 0-2 frames AFTER visual cues."""
     n_samples = int(round(duration_s * SR))
@@ -376,30 +316,53 @@ def build_sfx_bus(
             cand_times.append((round(t_grid, 3), 4))
         t_grid += 0.45
 
-    for min_gap in (0.50, 0.32, 0.20, 0.14):
-        if len(distinct_groups) >= target_hits:
-            break
-        for idx, (wt, wlen) in enumerate(cand_times):
+    if density_mode == "motivated":
+        # Opt-in motivated mode: replace quiet word ticks with motivated physical foley >= -14 dB to >= 1.2 hits/s
+        mot_target = max(int(round(1.25 * duration_s)), len({c["group_id"] for c in cues_placed if c["role"] != "word_rhythm_tick"}))
+        mot_palette = ["foley_latch", "foley_hit_metal", "sfx_pop_knock", "sfx_drip_bubble", "foley_glass_tap"]
+        mot_groups = {c["group_id"] for c in cues_placed if c["role"] != "word_rhythm_tick"}
+        for min_gap in (0.65, 0.45, 0.30, 0.20):
+            if len(mot_groups) >= mot_target:
+                break
+            for idx, (wt, wlen) in enumerate(cand_times):
+                if len(mot_groups) >= mot_target:
+                    break
+                if any(abs(wt + VISUAL_LEAD_S - dt) < min_gap for dt in distinct_times):
+                    continue
+                pal = in_palette if is_interior(wt) else mot_palette
+                snd = pal[(idx + wlen) % len(pal)]
+                gid = f"mot@{wt:.3f}"
+                place(snd, wt, -13.5, "motivated_physical_accent", lead_s=VISUAL_LEAD_S, group_id=gid)
+                mot_groups.add(gid)
+                distinct_groups.add(gid)
+                distinct_times.append(round(wt + VISUAL_LEAD_S, 2))
+                distinct_times.sort()
+    else:
+        for min_gap in (0.50, 0.32, 0.20, 0.14):
             if len(distinct_groups) >= target_hits:
                 break
-            if any(abs(wt + VISUAL_LEAD_S - dt) < min_gap for dt in distinct_times):
-                continue
-            pal = in_palette if is_interior(wt) else out_palette
-            snd = pal[(idx + wlen) % len(pal)]
-            gid = f"rhythm@{wt:.3f}"
-            place(snd, wt, -19.5, "word_rhythm_tick", lead_s=VISUAL_LEAD_S, group_id=gid)
-            distinct_groups.add(gid)
-            distinct_times.append(round(wt + VISUAL_LEAD_S, 2))
-            distinct_times.sort()
+            for idx, (wt, wlen) in enumerate(cand_times):
+                if len(distinct_groups) >= target_hits:
+                    break
+                if any(abs(wt + VISUAL_LEAD_S - dt) < min_gap for dt in distinct_times):
+                    continue
+                pal = in_palette if is_interior(wt) else out_palette
+                snd = pal[(idx + wlen) % len(pal)]
+                gid = f"rhythm@{wt:.3f}"
+                place(snd, wt, -19.5, "word_rhythm_tick", lead_s=VISUAL_LEAD_S, group_id=gid)
+                distinct_groups.add(gid)
+                distinct_times.append(round(wt + VISUAL_LEAD_S, 2))
+                distinct_times.sort()
 
     return sfx_bus, cues_placed
 
 
-def build_language(lang: str, timing_summary: dict, manifest: dict) -> dict:
+def build_language(lang: str, timing_summary: dict, manifest: dict, density_mode: str = "legacy") -> dict:
     lang_ts = timing_summary[lang]
     vo_wav = VOICE_DIR / f"vo_{lang}.wav"
     words_json = VOICE_DIR / f"words_{lang}.json"
     words_data = json.loads(words_json.read_text(encoding="utf-8"))
+    validate_json(words_data, "words.schema.json", context=f"words_{lang}")
     words = words_data["words"]
 
     duration_s = float(lang_ts["recommended_total_duration_s"])
@@ -415,7 +378,7 @@ def build_language(lang: str, timing_summary: dict, manifest: dict) -> dict:
 
     amb_bus = build_ambience_bus(lang_ts, duration_s, manifest)
     ten_bus = build_tension_bus(lang_ts, duration_s)
-    sfx_bus, cues_placed = build_sfx_bus(lang, lang_ts, words, duration_s, manifest)
+    sfx_bus, cues_placed = build_sfx_bus(lang, lang_ts, words, duration_s, manifest, density_mode=density_mode)
 
     tmp_amb = AUDIO_DIR / f"tmp_amb_{lang}.wav"
     tmp_sfx = AUDIO_DIR / f"tmp_sfx_{lang}.wav"
@@ -441,17 +404,12 @@ def build_language(lang: str, timing_summary: dict, manifest: dict) -> dict:
         stop_downs=stop_downs,
     )
 
-    # 2-pass loudnorm targeting -14.2 LUFS and <= -1.5 dBTP pre-AAC (leaves clean AAC headroom for -1.0 dBTP)
+    # 2-pass loudnorm targeting -14.2 LUFS and <= -1.4 dBTP pre-AAC (leaves clean AAC headroom for -1.0 dBTP MP4)
     ln_stats = {}
     verified = {}
     for tp_try in (-1.6, -2.0, -2.4):
         ln_stats = ffmpeg_master.master_two_pass(premix_wav, mix_wav, target_i=-14.2, target_tp=tp_try, target_lra=7.0)
-        # Verify strictly via ffmpeg_master.py verify CLI
-        v_out = subprocess.check_output(
-            [sys.executable, str(WORKSPACE_DIR / "ffmpeg_master.py"), "verify", str(mix_wav)],
-            text=True,
-        )
-        verified = json.loads(v_out)
+        verified = ffmpeg_master.measure_media(mix_wav)
         if verified.get("true_peak_dbtp") is not None and verified["true_peak_dbtp"] <= -1.4:
             break
 
@@ -461,15 +419,24 @@ def build_language(lang: str, timing_summary: dict, manifest: dict) -> dict:
             p.unlink()
 
     distinct_hits = len({c["group_id"] for c in cues_placed})
+    motivated_hits = len({c["group_id"] for c in cues_placed if c.get("role") != "word_rhythm_tick"})
+    filler_hits = len({c["group_id"] for c in cues_placed if c.get("role") == "word_rhythm_tick"})
     total_events = len(cues_placed)
     distinct_density = round(distinct_hits / duration_s, 3)
+    motivated_hits_per_s = round(motivated_hits / duration_s, 3)
+    filler_hits_per_s = round(filler_hits / duration_s, 3)
 
     cues_out = {
         "lang": lang,
         "duration_s": duration_s,
+        "density_mode": density_mode,
         "distinct_hits": distinct_hits,
+        "motivated_hits": motivated_hits,
+        "filler_hits": filler_hits,
         "total_layer_placements": total_events,
         "distinct_hits_per_s": distinct_density,
+        "motivated_hits_per_s": motivated_hits_per_s,
+        "filler_hits_per_s": filler_hits_per_s,
         "interior_muffle_900hz": interior_windows,
         "stop_downs": stop_downs,
         "cues": sorted(cues_placed, key=lambda x: x["t_peak_s"]),
@@ -480,8 +447,11 @@ def build_language(lang: str, timing_summary: dict, manifest: dict) -> dict:
         "lang": lang,
         "mix_wav": str(mix_wav),
         "duration_s": duration_s,
+        "density_mode": density_mode,
         "distinct_hits": distinct_hits,
         "distinct_hits_per_s": distinct_density,
+        "motivated_hits_per_s": motivated_hits_per_s,
+        "filler_hits_per_s": filler_hits_per_s,
         "total_layer_placements": total_events,
         "integrated_lufs": verified.get("integrated_lufs"),
         "true_peak_dbtp": verified.get("true_peak_dbtp"),
@@ -492,16 +462,20 @@ def build_language(lang: str, timing_summary: dict, manifest: dict) -> dict:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--langs", nargs="+", default=["en", "hi", "te"], choices=["en", "hi", "te"])
+    ap.add_argument("--langs", nargs="+", default=None, choices=list(ALL_LANGS))
+    ap.add_argument("--all-langs", action="store_true", help="Build all languages (en, hi, te) regardless of ENABLED_LANGS")
+    ap.add_argument("--density-mode", choices=["legacy", "motivated"], default="legacy")
     args = ap.parse_args()
+    target_langs = resolve_target_langs(args.langs, all_langs=args.all_langs)
 
     timing_summary = json.loads((VOICE_DIR / "timing_summary.json").read_text(encoding="utf-8"))
+    validate_json(timing_summary, "timing_summary.schema.json", context="timing_summary")
     manifest = json.loads((RAW_DIR / "raw_manifest.json").read_text(encoding="utf-8"))
 
     report = {}
-    for lang in args.langs:
+    for lang in target_langs:
         print(f"=== Building 4-bus mix for {lang} ===")
-        res = build_language(lang, timing_summary, manifest)
+        res = build_language(lang, timing_summary, manifest, density_mode=args.density_mode)
         report[lang] = res
         print(
             f"[{lang}] {res['mix_wav']} | dur={res['duration_s']}s | "

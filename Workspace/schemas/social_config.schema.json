@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DoOrDie Social Publisher Config",
+  "type": "object",
+  "required": ["youtube", "instagram"],
+  "properties": {
+    "youtube": {
+      "type": "object",
+      "required": ["client_secrets_file", "channels"],
+      "properties": {
+        "client_secrets_file": {"type": "string", "minLength": 1},
+        "channels": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "required": ["token_file", "default_audio_language"],
+            "properties": {
+              "channel_label": {"type": "string"},
+              "channel_id": {"type": "string"},
+              "token_file": {"type": "string", "minLength": 1},
+              "default_privacy": {"type": "string", "enum": ["private", "unlisted", "public"]},
+              "category_id": {"type": "string"},
+              "default_audio_language": {"type": "string", "enum": ["en", "hi", "te"]}
+            }
+          }
+        }
+      }
+    },
+    "instagram": {
+      "type": "object",
+      "required": ["accounts"],
+      "properties": {
+        "graph_api_version": {"type": "string"},
+        "accounts": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "required": ["ig_user_id", "access_token"],
+            "properties": {
+              "account_label": {"type": "string"},
+              "ig_user_id": {"type": "string", "minLength": 1},
+              "access_token": {"type": "string", "minLength": 1},
+              "share_to_feed": {"type": "boolean"}
+            }
+          }
+        }
+      }
+    }
+  }
+}

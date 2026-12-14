@@ -1,0 +1,57 @@
+[
+  {
+    "file": "mariana_bedroom_en.mp4",
+    "size_bytes": 31356789,
+    "duration_s": 48.733,
+    "width": 1080,
+    "height": 1920,
+    "r_frame_rate": "30/1",
+    "integrated_lufs": -14.3,
+    "true_peak_dbtp": -1.2,
+    "lra_lu": 2.5
+  },
+  {
+    "file": "mariana_bedroom_hi.mp4",
+    "size_bytes": 40214597,
+    "duration_s": 64.464,
+    "width": 1080,
+    "height": 1920,
+    "r_frame_rate": "30/1",
+    "integrated_lufs": -14.2,
+    "true_peak_dbtp": -1.3,
+    "lra_lu": 3.1
+  },
+  {
+    "file": "mariana_bedroom_te.mp4",
+    "size_bytes": 37423185,
+    "duration_s": 58.864,
+    "width": 1080,
+    "height": 1920,
+    "r_frame_rate": "30/1",
+    "integrated_lufs": -14.2,
+    "true_peak_dbtp": -1.1,
+    "lra_lu": 2.7
+  },
+  {
+    "file": "test_short_01.mp4",
+    "size_bytes": 9471773,
+    "duration_s": 30.0,
+    "width": 1080,
+    "height": 1920,
+    "r_frame_rate": "30/1",
+    "integrated_lufs": -14.2,
+    "true_peak_dbtp": -1.0,
+    "lra_lu": 2.5
+  },
+  {
+    "file": "test_short_02.mp4",
+    "size_bytes": 11906362,
+    "duration_s": 30.0,
+    "width": 720,
+    "height": 1280,
+    "r_frame_rate": "30/1",
+    "integrated_lufs": -14.2,
+    "true_peak_dbtp": -1.0,
+    "lra_lu": 2.1
+  }
+]

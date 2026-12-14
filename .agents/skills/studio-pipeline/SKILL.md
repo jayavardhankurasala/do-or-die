@@ -26,7 +26,7 @@ End-to-end trilingual (`en`, `hi`, `te`) production pipeline inside `E:\doordie`
    - Use beveled edges (`RoundedBoxGeometry` / extruded bevels — no sharp raw boxes) on containers, props, crates, vehicles, and furniture.
    - Dynamic **`35–42°` 3/4 perspective camera choreography** (never flat orthographic side-on): orbit continuously across beats, crane down underground for foundation/pier cutaways, push in toward sliced interiors on supply reveals, and pull back high for finale twists (`0.15–0.35 %/f` push-in, `7–15 f` blur-free whip-pans, zero static holds `>= 4 f`).
 2. **`EffectComposer` Post-Processing Chain:**
-   - Ordered stack: `ink/outline pass -> grounded PCFSoftShadowMap + contact shadows -> subtle warm bloom (thr 1.0) on interior practicals/lightning -> NEUTRAL tone mapping -> calibrated Style A / Style B color grade` (MSAA 4, grain OFF).
+   - Ordered stack: `ink/outline pass -> grounded PCFShadowMap + contact shadows -> subtle warm bloom (thr 1.0) on interior practicals/lightning -> NEUTRAL tone mapping -> calibrated Style A / Style B color grade` (MSAA 4, grain OFF). Default `720x1280` Three.js/HyperFrames canvas (`--scale 1.0`, or opt-in `--scale 1.5` native) upscaled to `1080x1920` `30 fps` final MP4.
 3. **Shaders, Atmospheric World & Cutaways:**
    - **Custom GLSL Cel/Toon Ramp Shader:** Clean multi-band diffuse step ramp + subtle sky rim Fresnel lighting.
    - **Animated Wavy Water Shader:** Scrolling procedural foam lines and shoreline soft foam edge (keeping sealed container interiors bone-dry with perimeter water geometry or stencil/depth cut).
@@ -53,7 +53,7 @@ Build 4 dedicated stereo buses at `48 kHz / 24-bit` synced via `words_<lang>.jso
    - Physical foley (`steel creaks, clanks, thuds, water slosh, latch locks, UI badge ticks, 55 Hz sub-bass + heavy slam booms`), placed so visual reveals lead SFX peaks by **`0–2 frames` (`0–50 ms`)**.
 4. **Bus 4 — Escalating Tension Pulse + Silence Drop:**
    - Subtle rising tension pulse across escalation beats with a crisp **`0.35 s` `stop_down` silence pocket** right before the twist punchline.
-- **Final Master Gate:** Two-pass BS.1770 / EBU R128 master locked to **`-14.2 LUFS` / `-1.0 dBTP`** (pre-limit AAC headroom to `-2.0` to `-2.2 dBTP` when transient slams coincide).
+- **Final Master Gate:** Two-pass BS.1770 / EBU R128 WAV master targets `-14.2 LUFS` and `-1.3` to `-1.6 dBTP` pre-AAC (using `-1.6, -2.0, -2.4` retry ladder in `build_audio.py`) so the final AAC MP4 stays **`-14.2 LUFS` / `<= -1.0 dBTP`** (`ffmpeg_master.py verify --assert`).
 
 ---
 
@@ -66,7 +66,7 @@ Always load local `@font-face` TTF files directly so HarfBuzz shapes English, De
 - **Telugu (`te`):** `NotoSansTelugu-ExtraBold.ttf` (fallback `NirmalaB.ttf`)
 
 ### B. Transcreation (Never Literal Translation)
-Adapt every hook, escalation turn (*"If you X -> But problem -> So you upgrade -> That's named thing"*), and callback twist into natural, punchy conversational speech matching beat lengths so the same `30 s` 3D timeline plays seamlessly across all 3 languages:
+Adapt every hook, escalation turn (*"If you X -> But problem -> So you upgrade -> That's named thing"*), and callback twist into natural, punchy conversational speech. Each language builds and renders **sequentially** on its own voice timeline (`en` `48.408 s`, `hi` `64.464 s`, `te` `58.368 s` for `mariana_bedroom`, taking `4m 55.9s + 6m 25.8s + 5m 58.0s` render time):
 - **English (`en`):** Punchy YouTube Shorts narration (`"If you hide inside..."`).
 - **Hindi (`hi`):** Natural conversational Hindi (`"अगर आप कैटेगरी 5 तूफ़ान में..."`) or optional Hinglish mode (`"Agar aap Category 5 toofan mein..."`).
 - **Telugu (`te`):** Snappy spoken Telugu (`"మీరు కేటగిరీ 5 తుఫానులో..."`) or optional Tenglish mode (`"Meeru Category 5 cyclone lo..."`).
@@ -77,8 +77,9 @@ Adapt every hook, escalation turn (*"If you X -> But problem -> So you upgrade -
 - **Telugu:** `te-IN-MohanNeural` (male) / `te-IN-ShrutiNeural` (female)
 - **Timing Rule:** Capture native `WordBoundary` millisecond offsets from `edge-tts`; if a voice yields `SentenceBoundary` only (zero `WordBoundary` chunks), automatically split sentence intervals proportionally across words (weighted by character/grapheme length) into `words_<lang>.json` so `1–2` word kinetic captions (`31.5%` bottom for Style A) remain locked to every beat.
 
-### D. Multilingual Outputs (`E:\doordie\Exports\`)
-Render the shared 3D visual base once (textless/language-neutral props), then composite language-specific HUD callouts, captions, and 4-bus mixes sequentially into:
+### D. Language Feature Gate (`Workspace/lib/config.py`) & Outputs (`E:\doordie\Exports\`)
+- **Active Default (`ENABLED_LANGS = ["en"]`):** English (`en`) is active by default; Hindi (`hi`) and Telugu (`te`) remain fully intact and tested behind the feature gate (re-enable via `ENABLED_LANGS = ["en", "hi", "te"]` or `--all-langs` / `--langs en,hi,te` after audio pacing approval).
+- Render each enabled language composition sequentially under the 8 GB RAM mutex (`build_hf.py --lang <lang>` -> `hyperframes render` -> `ffmpeg_master.py mux`), exporting:
 - `E:\doordie\Exports\<slug>_en.mp4`
 - `E:\doordie\Exports\<slug>_hi.mp4`
 - `E:\doordie\Exports\<slug>_te.mp4`

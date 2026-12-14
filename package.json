@@ -1,0 +1,14 @@
+{
+  "name": "do-or-die-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Autonomous Trilingual YouTube Shorts Studio (HyperFrames + Three.js + Earshot)",
+  "dependencies": {
+    "gsap": "3.15.0",
+    "hyperframes": "0.10.41"
+  },
+  "scripts": {
+    "doctor": "hyperframes doctor --json",
+    "check:mariana": "cd Workspace/mariana_bedroom/hf && npx hyperframes check --json"
+  }
+}

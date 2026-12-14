@@ -1,7 +1,10 @@
-# Scratch & Render Temp
+# Scratch, Inputs & Render Temp
 remotion-tmp/
 **/remotion-tmp/
 **/.hyperframes/
+Inputs/*
+!Inputs/.gitkeep
+*.bak
 
 # Heavy Reference & Extracted Frame Dumps
 References/all_frames/
@@ -22,6 +25,7 @@ Exports/
 *.wav
 *.mp3
 **/audio/raw/
+**/audio/tmp_*
 **/voice/*.wav
 **/voice/*.mp3
 
@@ -32,6 +36,7 @@ Workspace/secrets/*
 token_yt_*.json
 social_config.json
 Workspace/whisper-cache/
+Workspace/jobs/
 .env
 .env.*
 *.env
@@ -43,6 +48,10 @@ Workspace/whisper-cache/
 credentials*.json
 token*.json
 !Workspace/secrets/social_config.example.json
+
+# Generated Build Vendor Copies (canonical source lives in Workspace/_shared/vendor/)
+Workspace/*/hf/assets/vendor/
+Workspace/archive/*/hf/assets/vendor/
 
 # Node / Python Caches
 node_modules/

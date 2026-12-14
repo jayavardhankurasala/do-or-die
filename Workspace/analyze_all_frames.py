@@ -1,25 +1,26 @@
 import gc
 import json
-import os
-import re
 import subprocess
+import sys
 from pathlib import Path
 
 import numpy as np
 import soundfile as sf
 from PIL import Image
-from scipy import ndimage, signal
+from scipy import ndimage
 
-TMP_ROOT = Path("E:/doordie/remotion-tmp")
-TMP_ROOT.mkdir(parents=True, exist_ok=True)
-os.environ["TEMP"] = str(TMP_ROOT)
-os.environ["TMP"] = str(TMP_ROOT)
-os.environ["REMOTION_TMP"] = str(TMP_ROOT)
+WORKSPACE_DIR = Path(__file__).resolve().parent
+if str(WORKSPACE_DIR) not in sys.path:
+    sys.path.insert(0, str(WORKSPACE_DIR))
+from lib.onsets import detect_audio_onsets  # noqa: E402
+from lib.paths import REFERENCES_DIR, TMP_DIR, configure_temp_env  # noqa: E402
 
-REFS_DIR = Path("E:/doordie/References")
+configure_temp_env()
+TMP_ROOT = TMP_DIR
+REFS_DIR = REFERENCES_DIR
 ALL_FRAMES_DIR = REFS_DIR / "all_frames"
-REFS_METRICS_PATH = Path("E:/doordie/Workspace/refs_metrics.json")
-OUT_TELEMETRY_PATH = Path("E:/doordie/Workspace/all_frames_telemetry.json")
+REFS_METRICS_PATH = WORKSPACE_DIR / "refs_metrics.json"
+OUT_TELEMETRY_PATH = WORKSPACE_DIR / "all_frames_telemetry.json"
 
 W_SMALL, H_SMALL = 180, 320
 W_CAP, H_CAP = 360, 640
@@ -72,13 +73,15 @@ def get_video_timing(video_path: Path, expected_count: int):
     else:
         pts_ms = pts_ms[:expected_count]
 
+    raw_nb = str(st.get("nb_frames", "")).strip()
+    nb_frames = int(raw_nb) if raw_nb.isdigit() else int(expected_count)
     return {
         "width": int(st["width"]),
         "height": int(st["height"]),
         "r_fps": round(r_fps, 3),
         "avg_fps": round(avg_fps, 3),
         "frame_dt_ms": round(1000.0 / avg_fps, 2),
-        "nb_frames": int(st["nb_frames"]),
+        "nb_frames": nb_frames,
         "duration_s": round(dur, 3),
     }, pts_ms
 
@@ -131,34 +134,26 @@ def phase_corr_shift(tile_a: np.ndarray, tile_b: np.ndarray):
 
 def extract_audio_onsets(video_path: Path, slug: str):
     wav_path = TMP_ROOT / f"{slug}_full_onset.wav"
-    subprocess.run([
-        "ffmpeg", "-hide_banner", "-y", "-i", str(video_path),
-        "-vn", "-ac", "1", "-ar", "48000", str(wav_path)
-    ], capture_output=True)
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-hide_banner",
+            "-y",
+            "-i",
+            str(video_path),
+            "-vn",
+            "-ac",
+            "1",
+            "-ar",
+            "48000",
+            str(wav_path),
+        ],
+        check=False,
+        capture_output=True,
+    )
     y, sr = sf.read(str(wav_path), dtype="float32")
-    if y.ndim > 1:
-        y = y.mean(axis=1)
-    _, _, Z = signal.stft(y, fs=sr, nperseg=1024, noverlap=544)  # hop = 480 samples = 10 ms
-    mag = np.abs(Z)
-    mag_norm = mag / (np.max(mag) + 1e-9)
-    log_mag = np.log1p(1000.0 * mag_norm)
-    flux = np.maximum(0.0, np.diff(log_mag, axis=1)).mean(axis=0)
-    hf_flux = np.maximum(0.0, np.diff(log_mag[53:, :], axis=1)).mean(axis=0)
-    comb = 0.5 * flux + 0.5 * hf_flux
-    base = ndimage.median_filter(comb, size=51)
-    excess = np.maximum(0.0, comb - base)
-
-    thr = float(np.percentile(excess, 75) + 1.2 * np.std(excess))
-    peaks, _ = signal.find_peaks(excess, height=thr, distance=25)
-
-    sfx_thr = float(np.percentile(excess, 85) + 2.0 * np.std(excess))
-    sfx_peaks, _ = signal.find_peaks(excess, height=sfx_thr, distance=35)
-
     wav_path.unlink(missing_ok=True)
-    # Frame hop = 480 / 48000 = 10 ms; diff shifted by +1 -> (idx + 1) * 10 ms
-    onset_ms = [round((int(p) + 1) * 10.0, 1) for p in peaks]
-    sfx_ms = [round((int(p) + 1) * 10.0, 1) for p in sfx_peaks]
-    return onset_ms, sfx_ms
+    return detect_audio_onsets(y, sr=sr)
 
 
 def group_runs(mask: np.ndarray, min_len: int = 1):
@@ -199,9 +194,14 @@ def summarize_sync(event_times_ms: list, ref_times_ms: list):
     }
 
 
-def analyze_video(slug: str, refs_metrics: dict):
-    vid_path = REFS_DIR / f"{slug}.mp4"
-    frames_dir = ALL_FRAMES_DIR / slug
+def analyze_video(
+    slug: str,
+    refs_metrics: dict,
+    vid_path: Path | None = None,
+    frames_dir: Path | None = None,
+):
+    vid_path = vid_path or (REFS_DIR / f"{slug}.mp4")
+    frames_dir = frames_dir or (ALL_FRAMES_DIR / slug)
     frame_files = sorted(frames_dir.glob("frame_*.jpg"))
     n_frames = len(frame_files)
     meta, pts_ms = get_video_timing(vid_path, n_frames)
@@ -234,6 +234,7 @@ def analyze_video(slug: str, refs_metrics: dict):
     fg_p98_diff = np.zeros(n_frames, dtype=np.float32)
     badge_diff = np.zeros(n_frames, dtype=np.float32)
     mean_luma = np.zeros(n_frames, dtype=np.float32)
+    ink_fracs = np.zeros(n_frames, dtype=np.float32)
 
     cap_area = np.zeros(n_frames, dtype=np.int32)
     cap_w = np.zeros(n_frames, dtype=np.int32)
@@ -253,6 +254,8 @@ def analyze_video(slug: str, refs_metrics: dict):
 
         y180 = 0.2126 * arr180[:, :, 0] + 0.7152 * arr180[:, :, 1] + 0.0722 * arr180[:, :, 2]
         mean_luma[idx] = float(y180[noncap_mask_180].mean())
+        local_max_y = ndimage.maximum_filter(y180, size=3)
+        ink_fracs[idx] = float(((y180 < 0.22) & ((local_max_y - y180) > 0.14)).mean())
 
         if prev_y180 is not None:
             # 4-tile phase correlation
@@ -268,7 +271,7 @@ def analyze_video(slug: str, refs_metrics: dict):
             med_dy = float(np.median([v[1] for v in valid]))
 
             # Estimate zoom from top_left vs top_right & top vs bottom divergence
-            tl, tr, mu, bt = tile_shifts["top_left"], tile_shifts["top_right"], tile_shifts["mid_upper"], tile_shifts["bot_strip"]
+            tl, tr, bt = tile_shifts["top_left"], tile_shifts["top_right"], tile_shifts["bot_strip"]
             z_samples = []
             if tl[2] > 0.05 and tr[2] > 0.05:
                 # tile centers separated by 88 px @180 -> 352 px @720
@@ -561,9 +564,28 @@ def analyze_video(slug: str, refs_metrics: dict):
     zoom_punches = [b for b in motion_bursts if b["kind"] == "zoom_punch"]
     glides = [b for b in motion_bursts if b["kind"] == "camera_glide"]
 
+    valid_caps = cap_area >= 35
+    if np.any(valid_caps):
+        med_y0 = float(np.median(cap_y0[valid_caps]))
+        med_y1 = float(np.median(cap_y1[valid_caps]))
+        cap_band_bot_pct = round(100.0 - 0.5 * (med_y0 + med_y1), 1)
+    else:
+        cap_band_bot_pct = None
+    ink_share_pct = round(float(ink_fracs.mean()) * 100.0, 2) if n_frames > 0 else 0.0
+
     return {
         "file": vid_path.name,
         "meta": meta,
+        "visual_summary": {
+            "caption_band_from_bottom_pct": cap_band_bot_pct,
+            "ink_pixel_share_pct": ink_share_pct,
+        },
+        "audio_summary": {
+            "onset_count": len(onset_ms),
+            "onset_per_s": round(len(onset_ms) / max(0.1, meta["duration_s"]), 2),
+            "strong_sfx_count": len(sfx_ms),
+            "strong_sfx_per_s": round(len(sfx_ms) / max(0.1, meta["duration_s"]), 2),
+        },
         "motion_summary": {
             "hold_frames_pct": round(float(hold_mask.mean()) * 100.0, 1),
             "hold_run_count": len(hold_runs),

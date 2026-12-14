@@ -1,0 +1,16 @@
+returncode=1
+Workspace\analyze_all_frames.py:4:1: 're' imported but unused
+Workspace\analyze_all_frames.py:271:21: local variable 'mu' is assigned to but never used
+Workspace\extract_all_refs.py:156:5: local variable 'total_px' is assigned to but never used
+Workspace\extract_all_refs.py:158:9: local variable 'r_bin' is assigned to but never used
+Workspace\extract_all_refs.py:159:9: local variable 'g_bin' is assigned to but never used
+Workspace\extract_all_refs.py:160:9: local variable 'b_bin' is assigned to but never used
+Workspace\extract_all_refs.py:166:9: local variable 'cnt' is assigned to but never used
+Workspace\phone_portal.py:10:1: 'os' imported but unused
+Workspace\phone_portal.py:14:1: 'sys' imported but unused
+Workspace\phone_portal.py:18:1: 'urllib.parse.quote' imported but unused
+Workspace\mariana_bedroom\build_hf.py:292:5: local variable 't_b1_drop' is assigned to but never used
+Workspace\mariana_bedroom\build_hf.py:298:5: local variable 't_b4_pwr' is assigned to but never used
+Workspace\mariana_bedroom\gen_voice.py:8:1: 'shutil' imported but unused
+Workspace\mariana_bedroom\audio\build_audio.py:6:1: 'math' imported but unused
+Workspace\mariana_bedroom\audio\build_audio.py:14:1: 'scipy.signal' imported but unused

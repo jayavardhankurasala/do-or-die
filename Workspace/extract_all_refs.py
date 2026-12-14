@@ -1,27 +1,28 @@
 import json
 import math
-import os
 import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import numpy as np
 import soundfile as sf
 from PIL import Image, ImageDraw, ImageFont
-from scipy import ndimage, signal
+from scipy import ndimage
 
-# Ensure temp dirs stay on E:/doordie/remotion-tmp
-TMP_ROOT = Path("E:/doordie/remotion-tmp")
-TMP_ROOT.mkdir(parents=True, exist_ok=True)
-os.environ["TEMP"] = str(TMP_ROOT)
-os.environ["TMP"] = str(TMP_ROOT)
-os.environ["REMOTION_TMP"] = str(TMP_ROOT)
+WORKSPACE_DIR = Path(__file__).resolve().parent
+if str(WORKSPACE_DIR) not in sys.path:
+    sys.path.insert(0, str(WORKSPACE_DIR))
+from lib.onsets import detect_audio_onsets  # noqa: E402
+from lib.paths import DOORDIE_ROOT, REFERENCES_DIR, TMP_DIR, configure_temp_env  # noqa: E402
 
-REFS_DIR = Path("E:/doordie/References")
-OUT_FRAMES_ROOT = Path("E:/doordie/.agents/skills/cartoon-3d-short/references/frames")
-OUT_SHEETS_ROOT = Path("E:/doordie/.agents/skills/cartoon-3d-short/references/sheets")
-OUT_METRICS_JSON = Path("E:/doordie/Workspace/refs_metrics.json")
+configure_temp_env()
+TMP_ROOT = TMP_DIR
+REFS_DIR = REFERENCES_DIR
+OUT_FRAMES_ROOT = DOORDIE_ROOT / ".agents" / "skills" / "cartoon-3d-short" / "references" / "frames"
+OUT_SHEETS_ROOT = DOORDIE_ROOT / ".agents" / "skills" / "cartoon-3d-short" / "references" / "sheets"
+OUT_METRICS_JSON = WORKSPACE_DIR / "refs_metrics.json"
 
 OUT_FRAMES_ROOT.mkdir(parents=True, exist_ok=True)
 OUT_SHEETS_ROOT.mkdir(parents=True, exist_ok=True)
@@ -153,18 +154,13 @@ def extract_dominant_palette(rgb_samples: np.ndarray, top_k: int = 8):
     order = np.argsort(-counts)
 
     selected = []
-    total_px = float(len(filt))
     for code in uniq[order]:
-        r_bin = (code >> 8) & 15
-        g_bin = (code >> 4) & 15
-        b_bin = code & 15
         mask = codes == code
         mean_rgb = filt[mask].mean(axis=0)
         # Merge / skip if too close in Euclidean RGB (< 38) to an already picked color
         if any(np.linalg.norm(mean_rgb - np.array(s["rgb"])) < 38.0 for s in selected):
             continue
-        cnt = int(counts[uniq == code][0])
-        # Count nearby pixels within radius 26 for better area share estimate
+        # Count nearby pixels within radius 34 for better area share estimate
         dists = np.linalg.norm(filt[::4].astype(np.float32) - mean_rgb, axis=1)
         share = float((dists < 34.0).mean())
         rgb_int = [int(round(x)) for x in mean_rgb]
@@ -299,22 +295,7 @@ def analyze_audio(video_path: Path, tmp_dir: Path, duration_s: float):
     onset_per_sec = 0.0
     if res_wav.returncode == 0 and wav_path.exists():
         data, sr = sf.read(str(wav_path), dtype="float32")
-        if data.ndim > 1:
-            data = data.mean(axis=1)
-        # STFT spectral flux (hop 480 = 10ms, nperseg 1024) on normalized magnitude
-        _, _, Zxx = signal.stft(data, fs=sr, nperseg=1024, noverlap=544)
-        mag = np.abs(Zxx)
-        mag_norm = mag / (np.max(mag) + 1e-9)
-        log_mag = np.log1p(1000.0 * mag_norm)
-        flux = np.maximum(0.0, np.diff(log_mag, axis=1)).mean(axis=0)
-        hf_flux = np.maximum(0.0, np.diff(log_mag[53:, :], axis=1)).mean(axis=0)
-        comb = 0.5 * flux + 0.5 * hf_flux
-        base = ndimage.median_filter(comb, size=51)
-        excess = np.maximum(0.0, comb - base)
-        thr = float(np.percentile(excess, 75) + 1.2 * np.std(excess))
-        peaks, _ = signal.find_peaks(excess, height=thr, distance=25)
-        sfx_thr = float(np.percentile(excess, 85) + 2.0 * np.std(excess))
-        sfx_peaks, _ = signal.find_peaks(excess, height=sfx_thr, distance=35)
+        peaks, sfx_peaks = detect_audio_onsets(data, sr=sr)
         onset_count = int(len(peaks))
         onset_per_sec = round(onset_count / max(0.1, duration_s), 2)
         strong_sfx_count = int(len(sfx_peaks))

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DoOrDie Localized Social Metadata",
+  "type": "object",
+  "required": ["title", "description", "instagram_caption"],
+  "properties": {
+    "lang": {"type": "string", "enum": ["en", "hi", "te"]},
+    "title": {"type": "string", "minLength": 1, "maxLength": 100},
+    "description": {"type": "string", "minLength": 1},
+    "tags": {
+      "type": "array",
+      "items": {"type": "string"}
+    },
+    "instagram_caption": {"type": "string", "minLength": 1},
+    "drive_url": {"type": "string"},
+    "video_url": {"type": "string"},
+    "contains_synthetic_media": {"type": "boolean"}
+  }
+}

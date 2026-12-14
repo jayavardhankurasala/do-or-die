@@ -3,7 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=720, height=1280" />
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="./assets/vendor/gsap.min.js"></script>
+    <script>
+      window.__sceneReady = false;
+      window.__hfPendingSeek = null;
+      window.addEventListener("hf-seek", (e) => {
+        if (!window.__sceneReady && e && e.detail) {
+          window.__hfPendingSeek = e.detail.time;
+        }
+      });
+    </script>
     <script type="importmap">
       {
         "imports": {
@@ -388,7 +397,7 @@
 
       const camera = new THREE.PerspectiveCamera(42, 720 / 1280, 0.2, 120);
 
-      // EffectComposer: Ink outlines + PCFSoftShadowMap -> RenderPass -> UnrealBloomPass -> Linear Grade -> OutputPass (Neutral)
+      // EffectComposer: Ink outlines + PCFShadowMap -> RenderPass -> UnrealBloomPass -> Linear Grade -> OutputPass (Neutral)
       const rt = new THREE.WebGLRenderTarget(720, 1280, {
         type: THREE.HalfFloatType,
         samples: renderer.capabilities.isWebGL2 ? 4 : 0,
@@ -1432,6 +1441,12 @@
 
       window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
       renderAt(0);
+      window.__sceneReady = true;
+      if (window.__hfPendingSeek !== null) {
+        const pendingT = window.__hfPendingSeek;
+        window.__hfPendingSeek = null;
+        renderAt(pendingT);
+      }
     </script>
   </body>
 </html>

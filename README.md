@@ -4,7 +4,8 @@
 
 <br/>
 
-[![License](https://img.shields.io/badge/Cost-100%25%20Free%20%7C%20Zero%20Paid%20APIs-34d399?style=for-the-badge)]()
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
+[![Cost](https://img.shields.io/badge/Cost-100%25%20Free%20%7C%20Zero%20Paid%20APIs-34d399?style=for-the-badge)]()
 [![Languages](https://img.shields.io/badge/Languages-EN%20%C2%B7%20HI%20%C2%B7%20TE-38bdf8?style=for-the-badge)]()
 [![Loudness](https://img.shields.io/badge/Master--14.2%20LUFS%20%7C%20--1.0%20dBTP-fbbf24?style=for-the-badge)]()
 [![RAM](https://img.shields.io/badge/Hardware-8%20GB%20RAM%20Sequential%20Lock-f472b6?style=for-the-badge)]()
@@ -27,7 +28,7 @@ flowchart LR
     V3D --> QA["@verifier<br/>HyperFrames Check + 6 Snapshots<br/>EN/HI/TE Glyph Verification"]
     AUD --> QA
     QA --> LOCK{"8 GB RAM<br/>Render Mutex"}
-    LOCK --> MP4["Exports/&lt;slug&gt;_{en,hi,te}.mp4<br/>1080x1920 · 30fps · CRF 16-17"]
+    LOCK --> MP4["Exports/&lt;slug&gt;_{en,hi,te}.mp4<br/>720x1280 Canvas -> 1080x1920 Export · 30fps · CRF 16-17"]
     MP4 --> GD["gdrive (DoOrDie_Exports)"]
     MP4 --> PP["phone_portal.py (:8787)"]
 ```
@@ -41,9 +42,9 @@ flowchart LR
 | **3D Engine** | **Tier 1:** Three.js Ultra (`RoundedBoxGeometry` + `EffectComposer`) | **Tier 2:** [colab_t4_gpu_worker.ipynb](Workspace/colab_t4_gpu_worker.ipynb) | `35–42°` 3/4 angles, sliced wall cutaway, grain OFF |
 | **2D HUD & Captions** | **HyperFrames** + `hyperframes-registry` | Direct `chrome-headless-shell` | `31.5%` bottom ExtraBold fonts, `1–2 f` bounce settle |
 | **Voiceover** | `edge-tts` (`AndrewMultilingual` / `Madhur` / `Mohan`) | CPU-safe VoiceStudio + RAM flush | Spoken number normalization per language |
-| **Word Timing** | Native `WordBoundary` (`edge-tts`) | **`faster-whisper`** (`tiny`, CPU `int8`) / proportional split | Cached in `Workspace/whisper-cache/` (`HF_HUB_DISABLE_XET=1`) |
-| **SFX & Foley** | **`earshot`** (`EARSHOT_THREADS=3`) | `real-sound` deterministic placer | `1.3–1.5 hits/s`, peak-aligned `0–2 f` after visuals |
-| **Master & Mux** | [ffmpeg_master.py](Workspace/ffmpeg_master.py) | Direct `ffmpeg` CLI | Two-pass `loudnorm` `-14.2 LUFS` / `-1.0 dBTP`, `+faststart` |
+| **Word Timing** | Native `WordBoundary` (`edge-tts`) | **`SentenceBoundary`** proportional split (Indic priority) / `faster-whisper` | Cached in `Workspace/whisper-cache/` (`HF_HUB_DISABLE_XET=1`) |
+| **SFX & Foley** | **`earshot`** (`EARSHOT_THREADS=3`) | `real-sound` deterministic placer | `1.3–1.5 hits/s` (`legacy`), peak-aligned `0–2 f` after visuals |
+| **Master & Mux** | [ffmpeg_master.py](Workspace/ffmpeg_master.py) | Direct `ffmpeg` CLI | Pre-AAC `-1.3` to `-1.6 dBTP` -> MP4 `-14.2 LUFS` / `<= -1.0 dBTP`, `+faststart` |
 | **Mobile Sync** | `gdrive` (`DoOrDie_Exports`) + [phone_portal.py](Workspace/phone_portal.py) | Manual `Exports/` pull | PIN-gated LAN `http://<LAN-IP>:8787` + Drive URLs |
 
 </details>
@@ -66,9 +67,9 @@ Native HarfBuzz shaping verified at `1080x1920` using bundled ExtraBold TTFs in 
     <td align="center"><img src="Workspace/trilingual_test/cap_te.png" alt="Telugu 1080x1920 Caption Sample" width="240"/></td>
   </tr>
   <tr>
-    <td align="center"><code>en-US-AndrewMultilingualNeural</code><br/><code>WordBoundary</code> native · <code>-20.9 LUFS</code> Bus 1</td>
-    <td align="center"><code>hi-IN-MadhurNeural</code><br/><code>WordBoundary</code> native · <code>-19.7 LUFS</code> Bus 1</td>
-    <td align="center"><code>te-IN-MohanNeural</code><br/><code>WordBoundary</code> native · <code>-19.7 LUFS</code> Bus 1</td>
+    <td align="center"><code>en-US-AndrewMultilingualNeural</code><br/><code>WordBoundary</code> native · <code>-20.5 LUFS</code> Bus 1 · <code>48.408 s</code> VO</td>
+    <td align="center"><code>hi-IN-MadhurNeural</code><br/><code>WordBoundary</code> native · <code>-19.2 LUFS</code> Bus 1 · <code>64.464 s</code> VO</td>
+    <td align="center"><code>te-IN-MohanNeural</code><br/><code>WordBoundary</code> native · <code>-19.6 LUFS</code> Bus 1 · <code>58.368 s</code> VO</td>
   </tr>
 </table>
 
@@ -85,8 +86,8 @@ Native HarfBuzz shaping verified at `1080x1920` using bundled ExtraBold TTFs in 
 
 - **Style A — 3D Cel-Shaded Cutaway (Primary):**
   - **Camera:** `35–42°` 3/4 perspective choreography (never flat orthographic side-on), `0.15–0.35 %/f` continuous glides, `7–15 f` blur-free whip-pans, zero static holds `>= 4 f`.
-  - **Geometry & Post:** Mandatory `RoundedBoxGeometry` / beveled edges, ordered post chain (`ink -> PCFSoftShadowMap + contact shadows -> subtle warm bloom -> NEUTRAL tone map -> grade`, grain OFF).
-  - **Cutaways & Physics:** True sliced 3D front-wall cutaways with thick steel rims and warm `#FFB347` interior glow vs cold exterior environments, articulated cel-shaded characters with expressions, slam squash/bounce + `8 f` shake + seam bursts.
+  - **Geometry & Post:** Mandatory `RoundedBoxGeometry` / beveled edges, ordered post chain (`ink -> PCFShadowMap + contact shadows -> subtle warm bloom -> NEUTRAL tone map -> grade`, grain OFF). Default HyperFrames composition canvas is `720x1280` (`--scale 1.0`, or `--scale 1.5` native `1080x1920`), exported at `1080x1920` `30 fps`.
+  - **Cutaways & Physics:** True sliced 3D front-wall cutaways with thick steel rims and warm `#FFB347` interior glow vs cold exterior environments, articulated cel-shaded characters with expressions, slam squash/bounce + `8 f` shake + seam bursts; diegetic channel handle (`@cosmos-en` / `@gamma-hin` / `@cosmos-tel`) stenciled onto hero hull/prop texture at `12–18%` opacity.
   - **Captions:** Lower-middle **`31.5%` from bottom**, `9 px #0b0a0c` stroke + drop shadow, `1–2` words, `233–267 ms` holds, `1–2 f` bounce settle.
 - **Style B — 3D Dollhouse Dual-Tone Cutaway (Secondary):**
   - Minimal ink (`~1.5%`), warm tungsten/wood vs cool indigo-violet lighting, `11–60 f` vertical elevator cranes, **ALL-CAPS** captions at **`40.3%` from bottom** (`433 ms` median holds).
@@ -105,7 +106,7 @@ Native HarfBuzz shaping verified at `1080x1920` using bundled ExtraBold TTFs in 
 3. **`@audio-mix`:** Synthesizes `earshot` foley (`1.3–1.5 hits/s`) and builds the 4-bus mix (`~900 Hz` interior ambience muffle, `0.35 s stop_down` before twists, `-14.2 LUFS` / `-1.0 dBTP`).
 4. **`@verifier`:** Runs `hyperframes check --json --safe-zone shorts`, inspects keyframe snapshots + trilingual captions, and verifies final MP4 `ffprobe` & `ebur128` metrics.
 
-**Hardware Mutex:** Scripting, TTS, and `earshot` SFX synthesis run in parallel, while **only ONE Chrome/HyperFrames or FFmpeg encode runs at a time** with `TEMP`/`TMP`/`REMOTION_TMP=E:/doordie/remotion-tmp` and automatic post-export cleanup.
+**Hardware Mutex:** Scripting, TTS, and `earshot` SFX synthesis run in parallel, while **only ONE Chrome/HyperFrames or FFmpeg encode runs at a time** (3 sequential language renders for `mariana_bedroom`: `4m 55.9s` EN `48.733s`, `6m 25.8s` HI `64.464s`, `5m 58.0s` TE `58.864s`) with `TEMP`/`TMP`/`REMOTION_TMP=E:/doordie/remotion-tmp` and automatic post-export cleanup.
 
 </details>
 
@@ -127,9 +128,10 @@ Native HarfBuzz shaping verified at `1080x1920` using bundled ExtraBold TTFs in 
 E:\doordie\Workspace\start_phone_portal.bat
 
 # 2. Check audio / LUFS verification on any exported Short
-python E:\doordie\Workspace\ffmpeg_master.py verify E:\doordie\Exports\test_short_02.mp4
+python Workspace/ffmpeg_master.py verify Exports/mariana_bedroom_en.mp4 --assert
 
-# 3. Run /studio-pipeline or /swarm inside Antigravity on E:\doordie
+# 3. Run repo lint & test suite (Windows PowerShell or Linux Make)
+./run.ps1 lint; ./run.ps1 test
 ```
 
-See [AGENTS.md](AGENTS.md) and [.agents/skills/studio-pipeline/SKILL.md](.agents/skills/studio-pipeline/SKILL.md) for the complete studio contract.
+See [AGENTS.md](AGENTS.md), [.agents/skills/studio-pipeline/SKILL.md](.agents/skills/studio-pipeline/SKILL.md), and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for the complete studio contract and license details.

@@ -1,122 +1,130 @@
 #!/usr/bin/env python3
 """Trilingual voiceover synthesis, Bus 1 vocal processing, word timestamps, and beat timing summary."""
 
+import argparse
 import asyncio
+import importlib.metadata
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
 from pathlib import Path
 
-os.environ["TEMP"] = "E:/doordie/remotion-tmp"
-os.environ["TMP"] = "E:/doordie/remotion-tmp"
-os.environ["HF_HOME"] = r"E:\doordie\Workspace\whisper-cache"
-os.environ["HF_HUB_DISABLE_XET"] = "1"
+WORKSPACE_DIR = Path(__file__).resolve().parent.parent
+if str(WORKSPACE_DIR) not in sys.path:
+    sys.path.insert(0, str(WORKSPACE_DIR))
+from lib.paths import TMP_DIR, configure_temp_env  # noqa: E402
 
-import edge_tts
+configure_temp_env(set_whisper_home=True)
 
-sys.path.insert(0, r"E:\doordie\Workspace")
 import ffmpeg_master  # noqa: E402
+import numpy as np  # noqa: E402
+import soundfile as sf  # noqa: E402
+from lib.config import ALL_LANGS, resolve_target_langs  # noqa: E402
+from lib.tts import (  # noqa: E402
+    DEFAULT_TTS_PROFILES,
+    get_tts_profile,
+    tighten_indic_clauses,
+    trim_inter_sentence_dead_air,
+)
+from lib.voice_utils import (  # noqa: E402
+    proportional_words_from_sentences,
+    synth_with_boundary,
+)
 
-ROOT = Path(r"E:\doordie\Workspace\mariana_bedroom")
+ROOT = WORKSPACE_DIR / "mariana_bedroom"
 VOICE_DIR = ROOT / "voice"
 
-CASES = [
-    {
-        "lang": "en",
-        "voice": "en-US-AndrewMultilingualNeural",
-        "text": (
-            "If you put your bedroom at the bottom of the Mariana Trench, the ocean crushes it flat in one millisecond. "
-            "Flat walls cannot survive sixteen thousand PSI. "
-            "So you rebuild the room as a thick titanium sphere with a curved acrylic dome. That's a Bathysphere. "
-            "Great, except you run out of air in six hours. "
-            "So you bolt oxygen tanks and CO2 scrubbers under the floor. That's Closed-Loop Life Support. "
-            "Still, at two degrees Celsius you freeze solid, and solar panels are useless eleven kilometers underwater. "
-            "So you hook a cable to a volcanic hydrothermal vent for infinite heat and power. That's Geothermal Harvesting. "
-            "Now you have the quietest, coziest bedroom on Earth... "
-            "until you get hungry, and realize no delivery driver is swimming eleven kilometers down."
-        ),
-    },
-    {
-        "lang": "hi",
-        "voice": "hi-IN-MadhurNeural",
-        "text": (
-            "अगर आप अपना बेडरूम मरियाना ट्रेंच के तल पर रख दें, तो समुद्र का दबाव इसे एक मिलीसेकंड में चपटा कर देगा। "
-            "सीधी दीवारें सोलह हज़ार पीएसआई प्रेशर नहीं झेल सकतीं। "
-            "तो आप कमरे को मोटे टाइटेनियम गोले और कर्व्ड एक्रेलिक डोम में बदल देते हैं—इसे बाथिस्फीयर कहते हैं। "
-            "बढ़िया, लेकिन छह घंटे में ऑक्सीजन खत्म हो जाएगी। "
-            "तो आप फर्श के नीचे ऑक्सीजन टैंक और सीओटू स्क्रबर फिट करते हैं—ये है क्लोज्ड लूप लाइफ सपोर्ट। "
-            "फिर भी दो डिग्री ठंड में आप जम जाएंगे, और ग्यारह किलोमीटर नीचे सोलर पैनल बेकार हैं। "
-            "तो आप पास के अंडरवॉटर ज्वालामुखी वेंट से केबल जोड़कर अनलिमिटेड गर्मी और बिजली ले लेते हैं—ये है जियोथर्मल हार्वेस्टिंग। "
-            "अब आपके पास दुनिया का सबसे शांत और कोज़ी बेडरूम है... "
-            "बस एक दिक्कत है, रात को भूख लगी तो कोई डिलीवरी बॉय ग्यारह किलोमीटर नीचे तैरकर पिज़्ज़ा नहीं लाने वाला।"
-        ),
-    },
-    {
-        "lang": "te",
-        "voice": "te-IN-MohanNeural",
-        "text": (
-            "మీ బెడ్‌రూమ్‌ని మరియానా ట్రెంచ్ అడుగున పెడితే, సముద్రపు ప్రెషర్ దాన్ని ఒక్క మిల్లీసెకనులో నలిపేస్తుంది. "
-            "ఫ్లాట్ గోడలు పదహారు వేల పిఎస్ఐ ప్రెషర్‌ని తట్టుకోలేవు. "
-            "అందుకే గదిని మందమైన టైటానియం గోళంగా, కర్వ్డ్ అక్రిలిక్ డోమ్‌తో మారుస్తారు—దీన్నే బాతిస్పియర్ అంటారు. "
-            "బాగుంది, కానీ ఆరు గంటల్లో ఆక్సిజన్ అయిపోతుంది. "
-            "సో ఫ్లోర్ కింద ఆక్సిజన్ ట్యాంకులు, సీఓటూ స్క్రబ్బర్లు ఫిట్ చేస్తారు—ఇదే క్లోజ్డ్ లూప్ లైఫ్ సపోర్ట్. "
-            "అయినా రెండు డిగ్రీల చలిలో గడ్డకట్టుకుపోతారు, పదకొండు కిలోమీటర్ల లోతులో సోలార్ ప్యానెల్స్ పనిచేయవు. "
-            "అందుకే పక్కనున్న అండర్‌వాటర్ అగ్నిపర్వత వెంట్ నుండి కేబుల్ వేసి అన్‌లిమిటెడ్ హీట్, పవర్ తీసుకుంటారు—ఇదే జియోథర్మల్ హార్వెస్టింగ్. "
-            "ఇప్పుడు భూమ్మీద అత్యంత ప్రశాంతమైన, కోజీ బెడ్‌రూమ్ మీదే... "
-            "కానీ ఒక్క చిన్న ప్రాబ్లమ్, రాత్రి ఆకలేస్తే ఏ డెలివరీ బాయ్ పదకొండు కిలోమీటర్లు ఈదుకుంటూ పిజ్జా తీసుకురాడు."
-        ),
-    },
+VOICE_CONFIG = [
+    {"lang": "en", "voice": "en-US-AndrewMultilingualNeural", "script": "script_en.md"},
+    {"lang": "hi", "voice": "hi-IN-MadhurNeural", "script": "script_hi.md"},
+    {"lang": "te", "voice": "te-IN-MohanNeural", "script": "script_te.md"},
 ]
 
+MARKER_RE = re.compile(r"\[\[([a-zA-Z0-9_]+)\]\]")
+WORD_CLEAN_RE = re.compile(r"[^\w\u0900-\u097F\u0C00-\u0C7F]+", flags=re.UNICODE)
 
-async def synth_with_boundary(text: str, voice: str, boundary: str, out_mp3: Path):
-    last_err = None
-    for _ in range(3):
+
+def get_tool_versions() -> dict[str, str]:
+    """Return installed TTS / ASR package versions recorded into words_<lang>.json."""
+    versions = {}
+    for pkg, key in (("edge-tts", "edge_tts"), ("faster-whisper", "faster_whisper")):
         try:
-            comm = edge_tts.Communicate(text, voice, rate="+5%", boundary=boundary)
-            audio = bytearray()
-            word_events = []
-            sent_events = []
-            async for chunk in comm.stream():
-                ctype = chunk["type"]
-                if ctype == "audio":
-                    audio.extend(chunk["data"])
-                elif ctype == "WordBoundary":
-                    s_ms = round(chunk["offset"] / 10000.0, 2)
-                    d_ms = round(chunk["duration"] / 10000.0, 2)
-                    word_events.append({
-                        "text": chunk["text"],
-                        "start_ms": s_ms,
-                        "end_ms": round(s_ms + d_ms, 2),
-                        "start": round(s_ms / 1000.0, 4),
-                        "end": round((s_ms + d_ms) / 1000.0, 4),
-                    })
-                elif ctype == "SentenceBoundary":
-                    s_ms = round(chunk["offset"] / 10000.0, 2)
-                    d_ms = round(chunk["duration"] / 10000.0, 2)
-                    sent_events.append({
-                        "text": chunk["text"],
-                        "start_ms": s_ms,
-                        "end_ms": round(s_ms + d_ms, 2),
-                    })
-            out_mp3.write_bytes(bytes(audio))
-            return word_events, sent_events
-        except Exception as exc:
-            last_err = exc
-            await asyncio.sleep(0.8)
-    raise last_err
+            versions[key] = importlib.metadata.version(pkg)
+        except importlib.metadata.PackageNotFoundError:
+            versions[key] = "not_installed"
+    return versions
 
 
-def whisper_word_timestamps(wav_path: Path) -> list[dict]:
+def strip_inline_markers(raw_text: str) -> tuple[str, dict[str, dict]]:
+    """Strip [[marker]] tags before TTS and map each marker to its token index, sentence index, and char offset."""
+    clean_parts: list[str] = []
+    markers_raw: list[tuple[str, int]] = []
+    pos = 0
+    clean_len = 0
+    for m in MARKER_RE.finditer(raw_text):
+        seg = raw_text[pos : m.start()]
+        clean_parts.append(seg)
+        clean_len += len(seg)
+        markers_raw.append((m.group(1), clean_len))
+        pos = m.end()
+    clean_parts.append(raw_text[pos:])
+    clean_text = "".join(clean_parts).strip()
+
+    # Tokenize clean_text into whitespace tokens with char spans + sentence indices
+    tokens: list[dict] = []
+    sent_idx = 0
+    for tm in re.finditer(r"\S+", clean_text):
+        tok_str = tm.group(0)
+        tokens.append({
+            "idx": len(tokens),
+            "text": tok_str,
+            "start": tm.start(),
+            "end": tm.end(),
+            "sent_idx": sent_idx,
+        })
+        if tok_str.endswith((".", "!", "?", "।")):
+            sent_idx += 1
+
+    resolved: dict[str, dict] = {}
+    for name, char_off in markers_raw:
+        # Adjust offset for leading strip if any
+        adj = max(0, min(len(clean_text), char_off))
+        tok_match = None
+        for tok in tokens:
+            if tok["start"] <= adj <= tok["end"]:
+                tok_match = tok
+                break
+        if tok_match is None:
+            # Find nearest following token or last token before offset
+            after = [t for t in tokens if t["start"] >= adj]
+            tok_match = after[0] if after else (tokens[-1] if tokens else {"idx": 0, "text": "", "sent_idx": 0})
+        resolved[name] = {
+            "char_offset": adj,
+            "token_idx": tok_match["idx"],
+            "sent_idx": tok_match["sent_idx"],
+            "token_text": tok_match["text"],
+        }
+    return clean_text, resolved
+
+
+def load_script_case(cfg: dict) -> dict:
+    """Load script_<lang>.md and parse clean text + inline timing markers."""
+    script_path = ROOT / cfg["script"]
+    raw = script_path.read_text(encoding="utf-8")
+    clean_text, markers = strip_inline_markers(raw)
+    return {**cfg, "text": clean_text, "markers": markers}
+
+
+def whisper_word_timestamps(wav_path: Path, language: str = "en", model_size: str = "small") -> list[dict]:
     from faster_whisper import WhisperModel
-    model = WhisperModel("tiny", device="cpu", compute_type="int8")
-    segments, _ = model.transcribe(str(wav_path), word_timestamps=True)
+
+    model = WhisperModel(model_size, device="cpu", compute_type="int8")
+    segments, _ = model.transcribe(str(wav_path), language=language, word_timestamps=True)
     words = []
     for seg in segments:
-        for w in (seg.words or []):
+        for w in seg.words or []:
             s_ms = round(w.start * 1000.0, 2)
             e_ms = round(w.end * 1000.0, 2)
             words.append({
@@ -130,33 +138,6 @@ def whisper_word_timestamps(wav_path: Path) -> list[dict]:
     return words
 
 
-def proportional_words_from_sentences(full_text: str, sent_events: list[dict], dur_ms: float) -> list[dict]:
-    spans = sent_events if sent_events else [{"text": full_text, "start_ms": 40.0, "end_ms": max(120.0, dur_ms - 40.0)}]
-    words = []
-    for sp in spans:
-        tokens = [tok for tok in sp["text"].split() if tok]
-        if not tokens:
-            tokens = [tok for tok in full_text.split() if tok]
-        weights = [max(1, len(re.sub(r"[^\w\u0900-\u097F\u0C00-\u0C7F]", "", tok))) for tok in tokens]
-        total_w = float(sum(weights))
-        s0 = float(sp["start_ms"])
-        s1 = float(sp["end_ms"])
-        span_ms = max(100.0, s1 - s0)
-        cur = s0
-        for tok, w in zip(tokens, weights):
-            w_ms = span_ms * (w / total_w)
-            words.append({
-                "id": f"w{len(words)}",
-                "text": tok,
-                "start_ms": round(cur, 2),
-                "end_ms": round(cur + w_ms, 2),
-                "start": round(cur / 1000.0, 4),
-                "end": round((cur + w_ms) / 1000.0, 4),
-            })
-            cur += w_ms
-    return words
-
-
 def probe_duration(wav_path: Path) -> float:
     return float(
         subprocess.check_output(
@@ -167,53 +148,128 @@ def probe_duration(wav_path: Path) -> float:
     )
 
 
-async def run_all():
+async def _call_synth(text: str, voice: str, boundary: str, rate: str):
+    if rate == "+5%":
+        return await synth_with_boundary(text, voice, boundary, None)
+    return await synth_with_boundary(text, voice, boundary, None, rate=rate)
+
+
+async def synthesize_case(c: dict, *, tune_indic: bool = False, trim_dead_air: bool = False) -> dict:
+    """Run TTS synthesis + timing alignment keeping audio bytes and boundary events from the exact same stream."""
     VOICE_DIR.mkdir(parents=True, exist_ok=True)
-    Path("E:/doordie/remotion-tmp").mkdir(parents=True, exist_ok=True)
-    for c in CASES:
-        lang = c["lang"]
-        mp3_path = VOICE_DIR / f"raw_{lang}.mp3"
-        wav_path = VOICE_DIR / f"vo_{lang}.wav"
-        words_voice_path = VOICE_DIR / f"words_{lang}.json"
-        words_root_path = ROOT / f"words_{lang}.json"
+    TMP_DIR.mkdir(parents=True, exist_ok=True)
+    lang = c["lang"]
+    profile = get_tts_profile(lang) if tune_indic else {"voice": c["voice"], "rate": "+5%"}
+    voice = c.get("voice") or profile["voice"]
+    rate = c.get("rate") or profile["rate"]
+    text = tighten_indic_clauses(c["text"], lang) if tune_indic else c["text"]
+    mp3_path = VOICE_DIR / f"raw_{lang}.mp3"
+    wav_path = VOICE_DIR / f"vo_{lang}.wav"
+    words_voice_path = VOICE_DIR / f"words_{lang}.json"
+    words_root_path = ROOT / f"words_{lang}.json"
 
-        word_events, _ = await synth_with_boundary(c["text"], c["voice"], "WordBoundary", mp3_path)
-        timing_mode = "native_WordBoundary"
+    word_events, sent_events, audio_bytes = await _call_synth(text, voice, "WordBoundary", rate)
+    timing_mode = "native_WordBoundary"
+    timing_confidence = "high"
 
+    if len(word_events) > 0:
+        mp3_path.write_bytes(audio_bytes)
         ffmpeg_master.process_vo(mp3_path, wav_path)
         dur = probe_duration(wav_path)
         stats = ffmpeg_master.measure_media(wav_path)
-
-        if len(word_events) > 0:
-            words = [{"id": f"w{i}", **w} for i, w in enumerate(word_events)]
+        words = [{"id": f"w{i}", **w} for i, w in enumerate(word_events)]
+    elif lang in ("hi", "te"):
+        # For Indic voices without native WordBoundary, prefer SentenceBoundary proportional alignment FIRST on the same stream
+        _, sent_events2, audio_bytes2 = await _call_synth(text, voice, "SentenceBoundary", rate)
+        chosen_bytes = audio_bytes2 if sent_events2 else audio_bytes
+        mp3_path.write_bytes(chosen_bytes)
+        ffmpeg_master.process_vo(mp3_path, wav_path)
+        dur = probe_duration(wav_path)
+        stats = ffmpeg_master.measure_media(wav_path)
+        if sent_events2:
+            timing_mode = "proportional_SentenceBoundary_fallback"
+            timing_confidence = "medium"
+            words = proportional_words_from_sentences(text, sent_events2, dur * 1000.0)
         else:
+            words = []
             try:
-                words = whisper_word_timestamps(wav_path)
-                timing_mode = "faster_whisper_tiny_int8"
+                words = whisper_word_timestamps(wav_path, language=lang, model_size="small")
+                if words:
+                    timing_mode = "faster_whisper_small_int8"
+                    timing_confidence = "medium"
             except Exception:
                 words = []
             if not words:
-                _, sent_events = await synth_with_boundary(c["text"], c["voice"], "SentenceBoundary", mp3_path)
-                timing_mode = "proportional_SentenceBoundary_fallback" if sent_events else "proportional_duration_fallback"
-                words = proportional_words_from_sentences(c["text"], sent_events, dur * 1000.0)
+                timing_mode = "proportional_duration_fallback"
+                timing_confidence = "low"
+                words = proportional_words_from_sentences(text, [], dur * 1000.0)
+    else:
+        # Non-Indic fallback without WordBoundary: re-use SentenceBoundary if needed or forced-lang faster-whisper
+        _, sent_events2, audio_bytes2 = await _call_synth(text, voice, "SentenceBoundary", rate)
+        chosen_bytes = audio_bytes2 if sent_events2 else audio_bytes
+        mp3_path.write_bytes(chosen_bytes)
+        ffmpeg_master.process_vo(mp3_path, wav_path)
+        dur = probe_duration(wav_path)
+        stats = ffmpeg_master.measure_media(wav_path)
+        words = []
+        try:
+            words = whisper_word_timestamps(wav_path, language=lang, model_size="small")
+            if words:
+                timing_mode = "faster_whisper_small_int8"
+                timing_confidence = "medium"
+        except Exception:
+            words = []
+        if not words:
+            timing_mode = "proportional_SentenceBoundary_fallback" if sent_events2 else "proportional_duration_fallback"
+            timing_confidence = "medium" if sent_events2 else "low"
+            words = proportional_words_from_sentences(text, sent_events2, dur * 1000.0)
 
-        payload = {
-            "lang": lang,
-            "voice": c["voice"],
-            "rate": "+5%",
-            "timing_mode": timing_mode,
-            "native_word_events": len(word_events),
-            "word_count": len(words),
-            "duration_s": round(dur, 3),
-            "lufs": stats["integrated_lufs"],
-            "true_peak_dbtp": stats["true_peak_dbtp"],
-            "words": words,
-        }
-        txt = json.dumps(payload, indent=2, ensure_ascii=False)
-        words_voice_path.write_text(txt, encoding="utf-8")
-        words_root_path.write_text(txt, encoding="utf-8")
-        print(f"[{lang}] mode={timing_mode} words={len(words)} dur={dur:.3f}s lufs={stats['integrated_lufs']} tp={stats['true_peak_dbtp']}")
+    trim_info: dict = {"trimmed_ms": 0.0}
+    if trim_dead_air:
+        samples, sr = sf.read(str(wav_path), dtype="float32", always_2d=False)
+        trimmed, words, trim_info = trim_inter_sentence_dead_air(
+            np.asarray(samples, dtype=np.float32),
+            int(sr),
+            words,
+            max_pause_ms=float(DEFAULT_TTS_PROFILES.get(lang, {}).get("max_pause_ms", 160.0)),
+        )
+        if trim_info.get("trimmed_ms", 0.0) > 0:
+            sf.write(str(wav_path), trimmed, int(sr), subtype="PCM_16")
+            dur = probe_duration(wav_path)
+            stats = ffmpeg_master.measure_media(wav_path)
 
+    payload = {
+        "lang": lang,
+        "voice": voice,
+        "rate": rate,
+        "timing_mode": timing_mode,
+        "timing_confidence": timing_confidence,
+        "tool_versions": get_tool_versions(),
+        "native_word_events": len(word_events),
+        "word_count": len(words),
+        "duration_s": round(dur, 3),
+        "lufs": stats["integrated_lufs"],
+        "true_peak_dbtp": stats["true_peak_dbtp"],
+        "words": words,
+    }
+    if trim_dead_air:
+        payload["dead_air_trimmed_ms"] = trim_info.get("trimmed_ms", 0.0)
+    txt = json.dumps(payload, indent=2, ensure_ascii=False)
+    words_voice_path.write_text(txt, encoding="utf-8")
+    words_root_path.write_text(txt, encoding="utf-8")
+    print(
+        f"[{lang}] mode={timing_mode} conf={timing_confidence} words={len(words)} "
+        f"dur={dur:.3f}s lufs={stats['integrated_lufs']} tp={stats['true_peak_dbtp']}"
+    )
+    return payload
+
+
+async def run_all(target_langs: list[str] | None = None, *, tune_indic: bool = False, trim_dead_air: bool = False):
+    langs = set(target_langs) if target_langs is not None else set(ALL_LANGS)
+    for cfg in VOICE_CONFIG:
+        if cfg["lang"] in langs:
+            c = load_script_case(cfg)
+            await synthesize_case(c, tune_indic=tune_indic, trim_dead_air=trim_dead_air)
     build_timing_summary()
 
 
@@ -228,8 +284,43 @@ def _find_word_idx(words: list[dict], target: str, start_from: int = 0) -> int:
     raise ValueError(f"Word {target!r} not found from idx={start_from}")
 
 
-def build_timing_summary():
-    anchors = {
+def _resolve_marker_idx(words: list[dict], marker_info: dict | None, fallback_pair: tuple | None = None) -> int:
+    """Resolve an inline script marker against synthesized words, using sentence/token offset or legacy fallback."""
+    if marker_info and marker_info.get("token_text"):
+        raw_tok = WORD_CLEAN_RE.sub("", marker_info["token_text"]).lower()
+        target_idx = int(marker_info["token_idx"])
+        max_dist = max(8, len(words) // 8)
+        if raw_tok:
+            # 1) Prefer exact normalized token matches near expected offset
+            exact = [
+                (abs(i - target_idx), i)
+                for i, w in enumerate(words)
+                if WORD_CLEAN_RE.sub("", w["text"]).lower() == raw_tok
+            ]
+            if exact:
+                dist, best_idx = min(exact)
+                if dist <= max_dist:
+                    return best_idx
+            # 2) Substring fallback if compound punctuation split differently
+            sub = [
+                (abs(i - target_idx), i)
+                for i, w in enumerate(words)
+                if raw_tok in WORD_CLEAN_RE.sub("", w["text"]).lower()
+                or WORD_CLEAN_RE.sub("", w["text"]).lower() in raw_tok
+            ]
+            if sub:
+                dist, best_idx = min(sub)
+                if dist <= max_dist:
+                    return best_idx
+        if 0 <= target_idx < len(words):
+            return target_idx
+    if fallback_pair:
+        return _find_word_idx(words, fallback_pair[0], fallback_pair[1])
+    raise ValueError("Unable to resolve timing marker and no fallback provided")
+
+
+def build_timing_summary(write: bool = True) -> dict:
+    legacy_anchors = {
         "en": {
             "b1_end": ("PSI", 0),
             "b2_start": ("So", 20), "b2_end": ("Bathysphere", 25),
@@ -275,16 +366,23 @@ def build_timing_summary():
     }
 
     summary = {}
-    for lang, a in anchors.items():
+    for cfg in VOICE_CONFIG:
+        lang = cfg["lang"]
+        a = legacy_anchors[lang]
+        case = load_script_case(cfg) if (ROOT / cfg["script"]).exists() else {"markers": {}}
+        markers = case.get("markers", {})
         data = json.loads((VOICE_DIR / f"words_{lang}.json").read_text(encoding="utf-8"))
         words = data["words"]
         dur = data["duration_s"]
 
-        def w_s(key):
-            return words[_find_word_idx(words, a[key][0], a[key][1])]["start"]
+        def m_idx(key: str, fb: tuple | None = None) -> int:
+            return _resolve_marker_idx(words, markers.get(key), fb)
 
-        def w_e(key):
-            return words[_find_word_idx(words, a[key][0], a[key][1])]["end"]
+        def w_s(key: str) -> float:
+            return words[m_idx(key, a.get(key))]["start"]
+
+        def w_e(key: str) -> float:
+            return words[m_idx(key, a.get(key))]["end"]
 
         b1_s = 0.0
         b1_e = round(w_e("b1_end"), 3)
@@ -304,14 +402,14 @@ def build_timing_summary():
         b6_s = stop_start
         total_dur = round(max(dur, b6_speech_e + 0.65), 3)
 
-        crunch_i0 = _find_word_idx(words, a["crunch"][0], a["crunch"][1])
-        crunch_i1 = _find_word_idx(words, a["crunch"][2], crunch_i0)
-        psi_i0 = _find_word_idx(words, a["psi_card"][0], a["psi_card"][1])
-        psi_i1 = _find_word_idx(words, a["psi_card"][2], psi_i0)
-        bolt_i0 = _find_word_idx(words, a["bolt_tanks"][0], a["bolt_tanks"][1])
-        bolt_i1 = _find_word_idx(words, a["bolt_tanks"][2], bolt_i0)
-        cable_i0 = _find_word_idx(words, a["cable_hook"][0], a["cable_hook"][1])
-        cable_i1 = _find_word_idx(words, a["cable_hook"][2], cable_i0)
+        crunch_i0 = m_idx("crunch_start", (a["crunch"][0], a["crunch"][1]))
+        crunch_i1 = m_idx("crunch_end", (a["crunch"][2], crunch_i0))
+        psi_i0 = m_idx("psi_start", (a["psi_card"][0], a["psi_card"][1]))
+        psi_i1 = m_idx("psi_end", (a["psi_card"][2], psi_i0))
+        bolt_i0 = m_idx("bolt_start", (a["bolt_tanks"][0], a["bolt_tanks"][1]))
+        bolt_i1 = m_idx("bolt_end", (a["bolt_tanks"][2], bolt_i0))
+        cable_i0 = m_idx("cable_start", (a["cable_hook"][0], a["cable_hook"][1]))
+        cable_i1 = m_idx("cable_end", (a["cable_hook"][2], cable_i0))
         phone_s = round(w_s("phone_popup"), 3)
         bonk_s = round(min(total_dur - 0.35, w_e("bonk_cue") + 0.05), 3)
 
@@ -402,10 +500,23 @@ def build_timing_summary():
             },
         }
 
-    out_path = VOICE_DIR / "timing_summary.json"
-    out_path.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"Wrote {out_path}")
+    if write:
+        out_path = VOICE_DIR / "timing_summary.json"
+        out_path.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
+        print(f"Wrote {out_path}")
+    return summary
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--langs", nargs="+", default=None, choices=list(ALL_LANGS))
+    ap.add_argument("--all-langs", action="store_true", help="Synthesize all languages regardless of ENABLED_LANGS")
+    ap.add_argument("--tune-indic", action="store_true", help="Apply WP14 Indic speaking rates (+9% hi / +14% te)")
+    ap.add_argument("--trim-dead-air", action="store_true", help="Cap inter-sentence silence to <=160ms and shift word timings")
+    args = ap.parse_args()
+    target_langs = resolve_target_langs(args.langs, all_langs=args.all_langs)
+    asyncio.run(run_all(target_langs, tune_indic=args.tune_indic, trim_dead_air=args.trim_dead_air))
 
 
 if __name__ == "__main__":
-    asyncio.run(run_all())
+    main()

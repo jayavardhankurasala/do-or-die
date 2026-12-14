@@ -15,6 +15,7 @@ if str(WORKSPACE_DIR) not in sys.path:
 import ffmpeg_master  # noqa: E402
 from lib.audio_utils import SR, add_at, db2amp, fade_edges, loop_fill  # noqa: E402
 from lib.paths import configure_temp_env  # noqa: E402
+from lib.schemas import validate_json  # noqa: E402
 
 ROOT = WORKSPACE_DIR / "mariana_bedroom"
 VOICE_DIR = ROOT / "voice"
@@ -360,6 +361,7 @@ def build_language(lang: str, timing_summary: dict, manifest: dict, density_mode
     vo_wav = VOICE_DIR / f"vo_{lang}.wav"
     words_json = VOICE_DIR / f"words_{lang}.json"
     words_data = json.loads(words_json.read_text(encoding="utf-8"))
+    validate_json(words_data, "words.schema.json", context=f"words_{lang}")
     words = words_data["words"]
 
     duration_s = float(lang_ts["recommended_total_duration_s"])
@@ -464,6 +466,7 @@ def main():
     args = ap.parse_args()
 
     timing_summary = json.loads((VOICE_DIR / "timing_summary.json").read_text(encoding="utf-8"))
+    validate_json(timing_summary, "timing_summary.schema.json", context="timing_summary")
     manifest = json.loads((RAW_DIR / "raw_manifest.json").read_text(encoding="utf-8"))
 
     report = {}

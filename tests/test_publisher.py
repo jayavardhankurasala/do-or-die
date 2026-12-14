@@ -148,3 +148,39 @@ def test_drive_virus_scan_interstitial_rejected(monkeypatch):
     monkeypatch.setattr(publish_social.requests, "head", fake_head)
     with pytest.raises(ValueError, match="interstitial"):
         publish_social.check_ig_video_url_reachable("https://drive.google.com/uc?export=download&id=abc123")
+
+
+def test_drive_url_helpers_and_slot_validation(tmp_path: Path, monkeypatch):
+    _setup_workspace(tmp_path, monkeypatch)
+    direct = publish_social.drive_view_to_direct_url("https://drive.google.com/file/d/1ABC_xyz-9/view?usp=drivesdk")
+    assert direct == "https://drive.google.com/uc?export=download&id=1ABC_xyz-9"
+    assert publish_social.drive_view_to_direct_url("https://cdn.example.com/v.mp4") == "https://cdn.example.com/v.mp4"
+
+    (tmp_path / "Workspace" / "automation_log.md").write_text(
+        "| `en` | `Exports\\demo_en.mp4` | `https://drive.google.com/file/d/LOG_ID_42/view?usp=drivesdk` |\n",
+        encoding="utf-8",
+    )
+    assert publish_social.find_drive_url_in_log("demo", "en") == "https://drive.google.com/file/d/LOG_ID_42/view?usp=drivesdk"
+    assert publish_social.find_drive_url_in_log("demo", "te") is None
+
+    # Validate cross-post block, missing #Shorts, and tag budget > 500
+    meta_en = tmp_path / "Workspace" / "demo" / "metadata_en.json"
+    bad_lang = json.loads(meta_en.read_text(encoding="utf-8"))
+    bad_lang["lang"] = "te"
+    meta_en.write_text(json.dumps(bad_lang), encoding="utf-8")
+    with pytest.raises(ValueError, match="Cross-post"):
+        publish_social.load_and_validate_slot("demo", "en")
+
+    bad_title = json.loads(meta_en.read_text(encoding="utf-8"))
+    bad_title["lang"] = "en"
+    bad_title["title"] = "No Hashtag"
+    meta_en.write_text(json.dumps(bad_title), encoding="utf-8")
+    with pytest.raises(ValueError, match="#Shorts"):
+        publish_social.load_and_validate_slot("demo", "en")
+
+    bad_tags = json.loads(meta_en.read_text(encoding="utf-8"))
+    bad_tags["title"] = "Fixed #Shorts"
+    bad_tags["tags"] = ["x" * 101] * 5
+    meta_en.write_text(json.dumps(bad_tags), encoding="utf-8")
+    with pytest.raises(ValueError, match="500"):
+        publish_social.load_and_validate_slot("demo", "en")

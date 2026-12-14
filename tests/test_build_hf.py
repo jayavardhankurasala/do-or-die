@@ -48,3 +48,19 @@ def test_opt_in_scale_and_localize_hud_flags():
     assert 'data-width="1080"' in scaled_loc_html
     assert 'data-height="1920"' in scaled_loc_html
     assert "बाथिस्फीयर" in scaled_loc_html
+
+
+def test_build_caption_groups_invariants():
+    assert len(build_hf.build_caption_groups([], "en", 10.0)) >= 3
+    words = [
+        {"text": "Hello", "start": 0.1, "end": 0.3},
+        {"text": "World", "start": 0.32, "end": 0.55},
+        {"text": "Down", "start": 1.2, "end": 1.3},
+    ]
+    groups = build_hf.build_caption_groups(words, "en", 5.0)
+    assert groups[0]["text"] == "hello world"
+    for i, g in enumerate(groups):
+        assert g["start"] < g["end"]
+        assert round(g["end"] - g["start"], 3) >= 0.18
+        if i + 1 < len(groups):
+            assert g["end"] <= groups[i + 1]["start"]

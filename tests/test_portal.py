@@ -208,3 +208,15 @@ def test_security_headers_logout_and_traversal(portal_srv):
     assert phone_portal.safe_child(tmp_path / "Exports", r"..\secret.txt") is None
     if link is not None:
         assert phone_portal.safe_child(tmp_path / "Exports", "link.mp4") is None
+
+
+def test_parse_range_header_unit_cases():
+    assert phone_portal.parse_range_header(None, 100) == (200, 0, 99)
+    assert phone_portal.parse_range_header("bytes=-10", 100) == (206, 90, 99)
+    assert phone_portal.parse_range_header("bytes=-250", 100) == (206, 0, 99)
+    assert phone_portal.parse_range_header("bytes=0-49", 100) == (206, 0, 49)
+    assert phone_portal.parse_range_header("bytes=60-", 100) == (206, 60, 99)
+    assert phone_portal.parse_range_header("bytes=100-110", 100)[0] == 416
+    assert phone_portal.parse_range_header("bytes=50-10", 100)[0] == 416
+    assert phone_portal.parse_range_header("bytes=-", 100)[0] == 416
+    assert phone_portal.parse_range_header("items=0-5", 100)[0] == 416

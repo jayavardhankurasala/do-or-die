@@ -21,6 +21,7 @@ WORKSPACE_DIR = Path(__file__).resolve().parent
 if str(WORKSPACE_DIR) not in sys.path:
     sys.path.insert(0, str(WORKSPACE_DIR))
 from lib.paths import DOORDIE_ROOT  # noqa: E402
+from lib.schemas import validate_json  # noqa: E402
 
 STUDIO_ROOT = DOORDIE_ROOT
 EXPORTS_DIR = STUDIO_ROOT / "Exports"
@@ -95,9 +96,13 @@ def _call_with_retry(fn, max_attempts: int = 4, base_delay: float = 1.0):
 
 def load_config(allow_example_in_dry_run: bool = False) -> tuple[dict, bool]:
     if CONFIG_FILE.exists():
-        return json.loads(CONFIG_FILE.read_text(encoding="utf-8")), False
+        cfg = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
+        validate_json(cfg, "social_config.schema.json", context="social_config")
+        return cfg, False
     if allow_example_in_dry_run and EXAMPLE_CONFIG_FILE.exists():
-        return json.loads(EXAMPLE_CONFIG_FILE.read_text(encoding="utf-8")), True
+        cfg = json.loads(EXAMPLE_CONFIG_FILE.read_text(encoding="utf-8"))
+        validate_json(cfg, "social_config.schema.json", context="social_config.example")
+        return cfg, True
     raise FileNotFoundError(
         f"Missing {CONFIG_FILE}. Copy {EXAMPLE_CONFIG_FILE} to {CONFIG_FILE} and fill in your credentials."
     )
@@ -257,6 +262,7 @@ def load_and_validate_slot(
         raise FileNotFoundError(f"[{lang}] Missing localized metadata JSON: {meta_path}")
 
     meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    validate_json(meta, "metadata.schema.json", context=f"metadata_{lang}")
     if meta.get("lang") and meta["lang"] != lang:
         raise ValueError(
             f"[{lang}] Cross-post safety block: metadata lang='{meta['lang']}' does not match slot '{lang}'."

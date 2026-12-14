@@ -11,6 +11,7 @@ if str(WORKSPACE_DIR) not in sys.path:
 from lib.captions import build_caption_groups  # noqa: E402
 from lib.paths import SHARED_VENDOR_DIR  # noqa: E402
 from lib.scene_js import js_seeded_fn  # noqa: E402
+from lib.schemas import validate_json  # noqa: E402
 
 ROOT = WORKSPACE_DIR / "mariana_bedroom"
 HF_DIR = ROOT / "hf"
@@ -138,6 +139,7 @@ def load_timing_for_lang(lang: str) -> tuple[dict, list[dict]]:
     audio_dur = DEFAULT_TIMING["duration"]
     if words_path.exists():
         wdata = json.loads(words_path.read_text(encoding="utf-8"))
+        validate_json(wdata, "words.schema.json", context=f"words_{lang}")
         words = wdata.get("words", [])
         if wdata.get("duration_s") or wdata.get("duration"):
             audio_dur = float(wdata.get("duration_s") or wdata.get("duration"))
@@ -149,6 +151,7 @@ def load_timing_for_lang(lang: str) -> tuple[dict, list[dict]]:
 
     if summary_path.exists():
         sdata = json.loads(summary_path.read_text(encoding="utf-8"))
+        validate_json(sdata, "timing_summary.schema.json", context="timing_summary")
         lang_entry = sdata.get(lang) or {}
         if isinstance(lang_entry, dict) and isinstance(lang_entry.get("beats"), list):
             dur_val = lang_entry.get("recommended_total_duration_s") or lang_entry.get("vo_duration_s")

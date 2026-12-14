@@ -60,3 +60,21 @@ def test_indic_fallback_uses_same_stream_and_prefers_sentence_boundary(tmp_path:
     assert "edge_tts" in payload["tool_versions"]
     assert "faster_whisper" in payload["tool_versions"]
     assert (voice_dir / "raw_hi.mp3").read_bytes() == b"STREAM_TWO_SENTENCE"
+
+
+def test_proportional_words_from_sentences_invariants():
+    spans = [
+        {"text": "Hello Mariana!", "start_ms": 100.0, "end_ms": 1100.0},
+        {"text": "दो शब्द", "start_ms": 1200.0, "end_ms": 2200.0},
+    ]
+    words = gen_voice.proportional_words_from_sentences("Hello Mariana! दो शब्द", spans, 2500.0)
+    assert len(words) == 4
+    assert words[0]["start_ms"] == 100.0
+    assert words[-1]["end_ms"] == 2200.0
+    for i in range(len(words) - 1):
+        assert words[i]["end_ms"] <= words[i + 1]["start_ms"] + 0.05
+
+    # Empty sent_events fallback across total dur_ms
+    fb = gen_voice.proportional_words_from_sentences("one two three", [], 3000.0)
+    assert len(fb) == 3
+    assert fb[0]["start"] < fb[0]["end"] <= fb[-1]["end"]

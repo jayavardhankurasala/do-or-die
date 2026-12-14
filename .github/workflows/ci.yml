@@ -1,0 +1,49 @@
+name: DoOrDie Studio CI
+
+on:
+  push:
+    branches: [main, "upgrade/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install system FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Install Python dependencies
+        run: python -m pip install --upgrade pip && pip install -r requirements.txt
+
+      - name: Compile, Pyflakes, and Ruff lint
+        run: |
+          python -m compileall -q Workspace tests
+          python -m pyflakes Workspace tests
+          ruff check Workspace tests --select E,F,W,I --ignore E501
+
+      - name: Run unit, schema, and golden determinism tests
+        run: pytest tests -v
+
+      - name: Publisher dry-run against example config
+        run: |
+          python Workspace/publish_social.py \
+            --publish mariana_bedroom \
+            --langs en,hi,te \
+            --platforms youtube,instagram \
+            --dry-run \
+            --allow-missing-media
+
+      - name: Detect secrets scan
+        run: |
+          detect-secrets-hook --baseline .secrets.baseline $(git ls-files)

@@ -3,47 +3,29 @@
 
 import argparse
 import json
-import os
 import sys
 from pathlib import Path
 
 import numpy as np
 import soundfile as sf
 
-WORKSPACE_DIR = Path(r"E:\doordie\Workspace")
+WORKSPACE_DIR = Path(__file__).resolve().parent.parent.parent
+if str(WORKSPACE_DIR) not in sys.path:
+    sys.path.insert(0, str(WORKSPACE_DIR))
+import ffmpeg_master  # noqa: E402
+from lib.audio_utils import SR, add_at, db2amp, fade_edges, loop_fill  # noqa: E402
+from lib.paths import configure_temp_env  # noqa: E402
+
 ROOT = WORKSPACE_DIR / "mariana_bedroom"
 VOICE_DIR = ROOT / "voice"
 AUDIO_DIR = ROOT / "audio"
 RAW_DIR = AUDIO_DIR / "raw"
 
-sys.path.insert(0, str(WORKSPACE_DIR))
-import ffmpeg_master  # noqa: E402
-
-SR = 48000
 FPS = 30.0
 # Visual leads SFX peak by 1 frame (within required 0-2 frames = 0..66.7ms)
 VISUAL_LEAD_S = 1.0 / FPS  # 0.0333 s
 
-os.environ["TEMP"] = "E:/doordie/remotion-tmp"
-os.environ["TMP"] = "E:/doordie/remotion-tmp"
-os.environ["EARSHOT_THREADS"] = "3"
-
-
-def db2amp(db: float) -> float:
-    return 10.0 ** (db / 20.0)
-
-
-def fade_edges(x: np.ndarray, in_s: float = 0.004, out_s: float = 0.018) -> np.ndarray:
-    y = x.copy()
-    ni = min(len(y), int(in_s * SR))
-    if ni > 1:
-        t = np.linspace(0.0, np.pi, ni)
-        y[:ni] *= (0.5 * (1.0 - np.cos(t)))[:, None]
-    no = min(len(y), int(out_s * SR))
-    if no > 1:
-        t = np.linspace(0.0, np.pi, no)
-        y[-no:] *= (0.5 * (1.0 + np.cos(t)))[:, None]
-    return y
+configure_temp_env()
 
 
 def load_raw_clip(name: str, manifest: dict) -> tuple[np.ndarray, float]:
@@ -55,64 +37,12 @@ def load_raw_clip(name: str, manifest: dict) -> tuple[np.ndarray, float]:
     return clip, peak_s
 
 
-def loop_fill(x: np.ndarray, total_samples: int, xfade_s: float = 1.0) -> np.ndarray:
-    xf = min(len(x) // 4, int(xfade_s * SR))
-    step = max(1, len(x) - xf)
-    out = np.zeros((total_samples, 2), dtype=np.float64)
-    pos = 0
-    while pos < total_samples:
-        chunk = x.copy()
-        if pos > 0 and xf > 1:
-            t = np.linspace(0.0, np.pi, xf)
-            chunk[:xf] *= (0.5 * (1.0 - np.cos(t)))[:, None]
-        if pos + len(chunk) < total_samples and xf > 1:
-            t = np.linspace(0.0, np.pi, xf)
-            chunk[-xf:] *= (0.5 * (1.0 + np.cos(t)))[:, None]
-        end = min(total_samples, pos + len(chunk))
-        out[pos:end] += chunk[: end - pos]
-        pos += step
-    return out
-
-
 def window_env(t_axis: np.ndarray, windows: list[tuple[float, float]], fade_s: float = 0.20) -> np.ndarray:
     env = np.zeros(len(t_axis), dtype=np.float64)
     for t0, t1 in windows:
         w = np.minimum(np.clip((t_axis - t0) / fade_s, 0.0, 1.0), np.clip((t1 - t_axis) / fade_s, 0.0, 1.0))
         env = np.maximum(env, w)
     return env
-
-
-def add_at(bus: np.ndarray, clip: np.ndarray, t_start_s: float, gain_db: float = 0.0, stop_window: tuple[float, float] | None = None):
-    s0 = int(round(t_start_s * SR))
-    g = db2amp(gain_db)
-    c = fade_edges(clip, 0.003, 0.018) * g
-    if s0 < 0:
-        c = c[-s0:]
-        s0 = 0
-    if s0 >= len(bus) or len(c) == 0:
-        return
-    n = min(len(c), len(bus) - s0)
-    seg = c[:n].copy()
-    if stop_window is not None:
-        sw0, sw1 = stop_window
-        a0 = int(round(sw0 * SR)) - s0
-        a1 = int(round(sw1 * SR)) - s0
-        # Apply 5 ms cosine fades into and out of the stop_down pocket to prevent click discontinuities
-        ov0 = max(0, a0)
-        ov1 = min(n, a1)
-        if ov1 > ov0:
-            fade_n = max(1, int(round(0.005 * SR)))
-            env = np.zeros(ov1 - ov0, dtype=np.float64)
-            fi = min(fade_n, len(env))
-            if fi > 1 and a0 >= 0:
-                t_in = np.linspace(0.0, np.pi, fi)
-                env[:fi] = 0.5 * (1.0 + np.cos(t_in))
-            fo = min(fade_n, len(env))
-            if fo > 1 and a1 <= n:
-                t_out = np.linspace(0.0, np.pi, fo)
-                env[-fo:] = np.maximum(env[-fo:], 0.5 * (1.0 - np.cos(t_out)))
-            seg[ov0:ov1] *= env[:, None]
-    bus[s0 : s0 + n] += seg
 
 
 def build_ambience_bus(

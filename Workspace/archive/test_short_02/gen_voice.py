@@ -2,6 +2,7 @@ import asyncio
 import json
 import subprocess
 from pathlib import Path
+
 import edge_tts
 
 VOICE = "en-US-AndrewNeural"
@@ -14,7 +15,8 @@ TEXT = (
     "Now you survive the hurricane easily... until the storm passes and someone stacks another container on top."
 )
 
-OUT_DIR = Path("E:/doordie/Workspace/test_short_02/voice")
+ROOT = Path(__file__).resolve().parent
+OUT_DIR = ROOT / "voice"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 MP3_PATH = OUT_DIR / "voice_raw.mp3"
 WAV_PATH = OUT_DIR / "voice.wav"

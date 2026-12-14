@@ -1,6 +1,5 @@
 import gc
 import json
-import os
 import subprocess
 import sys
 from pathlib import Path
@@ -14,17 +13,14 @@ WORKSPACE_DIR = Path(__file__).resolve().parent
 if str(WORKSPACE_DIR) not in sys.path:
     sys.path.insert(0, str(WORKSPACE_DIR))
 from lib.onsets import detect_audio_onsets  # noqa: E402
+from lib.paths import REFERENCES_DIR, TMP_DIR, configure_temp_env  # noqa: E402
 
-TMP_ROOT = Path("E:/doordie/remotion-tmp")
-TMP_ROOT.mkdir(parents=True, exist_ok=True)
-os.environ["TEMP"] = str(TMP_ROOT)
-os.environ["TMP"] = str(TMP_ROOT)
-os.environ["REMOTION_TMP"] = str(TMP_ROOT)
-
-REFS_DIR = Path("E:/doordie/References")
+configure_temp_env()
+TMP_ROOT = TMP_DIR
+REFS_DIR = REFERENCES_DIR
 ALL_FRAMES_DIR = REFS_DIR / "all_frames"
-REFS_METRICS_PATH = Path("E:/doordie/Workspace/refs_metrics.json")
-OUT_TELEMETRY_PATH = Path("E:/doordie/Workspace/all_frames_telemetry.json")
+REFS_METRICS_PATH = WORKSPACE_DIR / "refs_metrics.json"
+OUT_TELEMETRY_PATH = WORKSPACE_DIR / "all_frames_telemetry.json"
 
 W_SMALL, H_SMALL = 180, 320
 W_CAP, H_CAP = 360, 640

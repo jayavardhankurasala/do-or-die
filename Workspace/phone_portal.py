@@ -11,6 +11,7 @@ import mimetypes
 import re
 import secrets
 import socket
+import sys
 import threading
 import time
 from http import cookies
@@ -18,8 +19,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
-DEFAULT_WIN_ROOT = Path(r"E:\doordie")
-STUDIO_ROOT = DEFAULT_WIN_ROOT if DEFAULT_WIN_ROOT.exists() else Path(__file__).resolve().parent.parent
+WORKSPACE_DIR = Path(__file__).resolve().parent
+if str(WORKSPACE_DIR) not in sys.path:
+    sys.path.insert(0, str(WORKSPACE_DIR))
+from lib.paths import DOORDIE_ROOT  # noqa: E402
+
+STUDIO_ROOT = DOORDIE_ROOT
 DEFAULT_HOST = "0.0.0.0"
 DEFAULT_PORT = 8787
 MAX_POST_BYTES = 262144  # 256 KB

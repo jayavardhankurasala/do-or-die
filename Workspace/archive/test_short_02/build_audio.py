@@ -1,29 +1,38 @@
 import json
-import math
 import os
-import re
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import numpy as np
 import soundfile as sf
 from scipy import signal
 
-SR = 48000
+ROOT = Path(__file__).resolve().parent
+WORKSPACE_DIR = ROOT.parent.parent
+if str(WORKSPACE_DIR) not in sys.path:
+    sys.path.insert(0, str(WORKSPACE_DIR))
+from lib.audio_utils import (  # noqa: E402
+    SR,
+    add_at,
+    db2amp,
+    fade_edges,
+    load_stereo_48k,
+    loop_fill,
+    master_two_pass,
+)
+from lib.paths import configure_temp_env  # noqa: E402
+
 DUR_S = 30.0
 N_SAMPLES = int(DUR_S * SR)
 
-ROOT = Path(r"E:\doordie\Workspace\test_short_02")
 VOICE_WAV = ROOT / "voice" / "voice.wav"
 AUDIO_DIR = ROOT / "audio"
 RAW_DIR = AUDIO_DIR / "raw"
-SHARED_RAW = Path(r"E:\doordie\Workspace\test_short_01\audio\raw")
+SHARED_RAW = ROOT.parent / "test_short_01" / "audio" / "raw"
 
-ENV = os.environ.copy()
-ENV["EARSHOT_THREADS"] = "3"
-ENV["TEMP"] = "E:/doordie/remotion-tmp"
-ENV["TMP"] = "E:/doordie/remotion-tmp"
+ENV = configure_temp_env(os.environ.copy())
 
 
 def ensure_raw_from_shared_or_earshot(name: str, cmd_args: list[str]) -> Path:
@@ -43,103 +52,13 @@ def ensure_raw_from_shared_or_earshot(name: str, cmd_args: list[str]) -> Path:
     return dst
 
 
-def load_stereo_48k(path: Path) -> np.ndarray:
-    x, sr = sf.read(str(path), always_2d=True, dtype="float64")
-    if x.shape[1] == 1:
-        x = np.repeat(x, 2, axis=1)
-    x = x[:, :2]
-    if sr != SR:
-        g = math.gcd(SR, sr)
-        x = signal.resample_poly(x, SR // g, sr // g, axis=0)
-    return x
-
-
-def db2amp(db: float) -> float:
-    return 10.0 ** (db / 20.0)
-
-
 def detect_peak_s(x: np.ndarray) -> float:
     idx = int(np.argmax(np.max(np.abs(x), axis=1)))
     return idx / SR
 
 
-def fade_edges(x: np.ndarray, in_s: float = 0.004, out_s: float = 0.018) -> np.ndarray:
-    y = x.copy()
-    ni = min(len(y), int(in_s * SR))
-    if ni > 1:
-        t = np.linspace(0.0, np.pi, ni)
-        y[:ni] *= (0.5 * (1.0 - np.cos(t)))[:, None]
-    no = min(len(y), int(out_s * SR))
-    if no > 1:
-        t = np.linspace(0.0, np.pi, no)
-        y[-no:] *= (0.5 * (1.0 + np.cos(t)))[:, None]
-    return y
-
-
-def loop_fill(x: np.ndarray, total_samples: int, xfade_s: float = 1.0) -> np.ndarray:
-    xf = min(len(x) // 4, int(xfade_s * SR))
-    step = len(x) - xf
-    out = np.zeros((total_samples, 2), dtype=np.float64)
-    pos = 0
-    while pos < total_samples:
-        chunk = x.copy()
-        if pos > 0 and xf > 1:
-            t = np.linspace(0.0, np.pi, xf)
-            chunk[:xf] *= (0.5 * (1.0 - np.cos(t)))[:, None]
-        if pos + len(chunk) < total_samples and xf > 1:
-            t = np.linspace(0.0, np.pi, xf)
-            chunk[-xf:] *= (0.5 * (1.0 + np.cos(t)))[:, None]
-        end = min(total_samples, pos + len(chunk))
-        out[pos:end] += chunk[: end - pos]
-        pos += step
-    return out
-
-
-def add_at(bus: np.ndarray, clip: np.ndarray, t_start_s: float, gain_db: float = 0.0):
-    s0 = int(round(t_start_s * SR))
-    clip = fade_edges(clip, 0.003, 0.018) * db2amp(gain_db)
-    if s0 < 0:
-        clip = clip[-s0:]
-        s0 = 0
-    if s0 >= len(bus) or len(clip) == 0:
-        return
-    n = min(len(clip), len(bus) - s0)
-    bus[s0 : s0 + n] += clip[:n]
-
-
 def ffmpeg_two_pass_master(in_wav: Path, out_wav: Path, target_i: float = -14.2, target_tp: float = -1.3, target_lra: float = 7.0) -> dict:
-    p1 = subprocess.run(
-        [
-            "ffmpeg", "-y", "-hide_banner", "-i", str(in_wav),
-            "-af", f"highpass=f=28,afade=t=in:st=0:d=0.003,afade=t=out:st={DUR_S - 0.060:.3f}:d=0.060,"
-                   f"loudnorm=I={target_i}:TP={target_tp}:LRA={target_lra}:print_format=json",
-            "-f", "null", os.devnull,
-        ],
-        env=ENV, capture_output=True, text=True,
-    )
-    if p1.returncode != 0:
-        raise RuntimeError(p1.stderr)
-    m = re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", p1.stderr, flags=re.S)
-    stats = json.loads(m.group(0))
-
-    af2 = (
-        f"highpass=f=28,afade=t=in:st=0:d=0.003,afade=t=out:st={DUR_S - 0.060:.3f}:d=0.060,"
-        f"loudnorm=I={target_i}:TP={target_tp}:LRA={target_lra}:linear=true:"
-        f"measured_I={stats['input_i']}:measured_TP={stats['input_tp']}:"
-        f"measured_LRA={stats['input_lra']}:measured_thresh={stats['input_thresh']}:"
-        f"offset={stats['target_offset']}:print_format=json"
-    )
-    p2 = subprocess.run(
-        [
-            "ffmpeg", "-y", "-hide_banner", "-i", str(in_wav),
-            "-af", af2, "-ar", str(SR), "-ac", "2", "-c:a", "pcm_s24le", str(out_wav),
-        ],
-        env=ENV, capture_output=True, text=True,
-    )
-    if p2.returncode != 0:
-        raise RuntimeError(p2.stderr)
-    m2 = re.search(r"\{[^{}]*\"output_i\"[^{}]*\}", p2.stderr, flags=re.S)
-    return json.loads(m2.group(0)) if m2 else {}
+    return master_two_pass(in_wav, out_wav, target_i=target_i, target_tp=target_tp, target_lra=target_lra)
 
 
 def main():

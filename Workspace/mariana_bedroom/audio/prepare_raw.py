@@ -5,20 +5,23 @@ import json
 import math
 import os
 import subprocess
+import sys
 from pathlib import Path
 
 import numpy as np
 import soundfile as sf
 from scipy import signal
 
+WORKSPACE_DIR = Path(__file__).resolve().parent.parent.parent
+if str(WORKSPACE_DIR) not in sys.path:
+    sys.path.insert(0, str(WORKSPACE_DIR))
+from lib.paths import configure_temp_env  # noqa: E402
+
 SR = 48000
-ROOT = Path(r"E:\doordie\Workspace\mariana_bedroom")
+ROOT = WORKSPACE_DIR / "mariana_bedroom"
 RAW_DIR = ROOT / "audio" / "raw"
 
-ENV = os.environ.copy()
-ENV["EARSHOT_THREADS"] = "3"
-ENV["TEMP"] = "E:/doordie/remotion-tmp"
-ENV["TMP"] = "E:/doordie/remotion-tmp"
+ENV = configure_temp_env(os.environ.copy())
 
 
 def run_cmd(cmd: list[str]) -> str:

@@ -17,14 +17,13 @@ from zoneinfo import ZoneInfo
 
 import requests
 
-DEFAULT_WIN_ROOT = Path(r"E:\doordie")
-STUDIO_ROOT = (
-    Path(os.environ["DOORDIE_ROOT"])
-    if os.environ.get("DOORDIE_ROOT")
-    else (DEFAULT_WIN_ROOT if DEFAULT_WIN_ROOT.exists() else Path(__file__).resolve().parent.parent)
-)
+WORKSPACE_DIR = Path(__file__).resolve().parent
+if str(WORKSPACE_DIR) not in sys.path:
+    sys.path.insert(0, str(WORKSPACE_DIR))
+from lib.paths import DOORDIE_ROOT  # noqa: E402
+
+STUDIO_ROOT = DOORDIE_ROOT
 EXPORTS_DIR = STUDIO_ROOT / "Exports"
-WORKSPACE_DIR = STUDIO_ROOT / "Workspace"
 SECRETS_DIR = WORKSPACE_DIR / "secrets"
 CONFIG_FILE = SECRETS_DIR / "social_config.json"
 EXAMPLE_CONFIG_FILE = SECRETS_DIR / "social_config.example.json"

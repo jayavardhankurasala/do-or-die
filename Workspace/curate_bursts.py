@@ -1,18 +1,17 @@
 """Idempotent curator selecting top-10 transition/burst windows from all_frames_telemetry.json."""
 
 import json
-import os
 import shutil
+import sys
 from pathlib import Path
 
-DEFAULT_WIN_ROOT = Path(r"E:\doordie")
-STUDIO_ROOT = (
-    Path(os.environ["DOORDIE_ROOT"])
-    if os.environ.get("DOORDIE_ROOT")
-    else (DEFAULT_WIN_ROOT if DEFAULT_WIN_ROOT.exists() else Path(__file__).resolve().parent.parent)
-)
-DEFAULT_TELEMETRY_PATH = STUDIO_ROOT / "Workspace" / "all_frames_telemetry.json"
-DEFAULT_SUMMARY_PATH = STUDIO_ROOT / "Workspace" / "telemetry_summary.json"
+WORKSPACE_DIR = Path(__file__).resolve().parent
+if str(WORKSPACE_DIR) not in sys.path:
+    sys.path.insert(0, str(WORKSPACE_DIR))
+from lib.paths import WORKSPACE_DIR as _WS_DIR  # noqa: E402
+
+DEFAULT_TELEMETRY_PATH = _WS_DIR / "all_frames_telemetry.json"
+DEFAULT_SUMMARY_PATH = _WS_DIR / "telemetry_summary.json"
 
 
 def select_top_bursts(info: dict) -> list[dict]:

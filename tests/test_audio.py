@@ -34,11 +34,13 @@ def test_parse_ebur128_handles_normal_and_inf():
 
 
 def test_dynamic_normalization_warns_or_raises(tmp_path: Path, monkeypatch):
+    import lib.audio_utils as audio_utils
+
     wav = tmp_path / "in.wav"
     out = tmp_path / "out.wav"
     wav.write_bytes(b"RIFF")
 
-    monkeypatch.setattr(ffmpeg_master.subprocess, "check_output", lambda *a, **k: "10.0")
+    monkeypatch.setattr(audio_utils.subprocess, "check_output", lambda *a, **k: "10.0")
     p1 = SimpleNamespace(
         stderr='{"input_i":"-20.0","input_tp":"0.1","input_lra":"4.0","input_thresh":"-30.0","target_offset":"0.1"}'
     )
@@ -46,7 +48,7 @@ def test_dynamic_normalization_warns_or_raises(tmp_path: Path, monkeypatch):
         stderr='{"output_i":"-14.2","output_tp":"-1.6","normalization_type":"dynamic","input_i":"-20.0","input_tp":"0.1"}'
     )
     calls = [p1, p2]
-    monkeypatch.setattr(ffmpeg_master, "run_ffmpeg", lambda args: calls.pop(0))
+    monkeypatch.setattr(audio_utils, "run_ffmpeg", lambda args: calls.pop(0))
 
     with pytest.warns(RuntimeWarning, match="dynamic"):
         res = ffmpeg_master.master_two_pass(wav, out)

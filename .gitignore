@@ -44,6 +44,10 @@ credentials*.json
 token*.json
 !Workspace/secrets/social_config.example.json
 
+# Generated Build Vendor Copies (canonical source lives in Workspace/_shared/vendor/)
+Workspace/*/hf/assets/vendor/
+Workspace/archive/*/hf/assets/vendor/
+
 # Node / Python Caches
 node_modules/
 **/node_modules/

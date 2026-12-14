@@ -3,20 +3,20 @@ import json
 import os
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 import edge_tts
 from PIL import Image
 
-ROOT = Path(r"E:\doordie\Workspace\trilingual_test")
-FONTS_DIR = Path(r"E:\doordie\Workspace\fonts")
-CHROME_EXE = Path(
-    r"C:\Users\LENOVO\.cache\hyperframes\chrome\chrome-headless-shell\win64-158.0.8127.107\chrome-headless-shell-win64\chrome-headless-shell.exe"
-)
+WORKSPACE_DIR = Path(__file__).resolve().parent.parent
+if str(WORKSPACE_DIR) not in sys.path:
+    sys.path.insert(0, str(WORKSPACE_DIR))
+from lib.paths import FONTS_DIR, configure_temp_env, find_headless_chrome  # noqa: E402
 
-ENV = os.environ.copy()
-ENV["TEMP"] = "E:/doordie/remotion-tmp"
-ENV["TMP"] = "E:/doordie/remotion-tmp"
+ROOT = WORKSPACE_DIR / "trilingual_test"
+
+ENV = configure_temp_env(os.environ.copy())
 
 CASES = [
     {
@@ -208,11 +208,14 @@ def render_caption_png(case: dict, out_html: Path, out_png: Path):
 </html>
 """
     out_html.write_text(html, encoding="utf-8")
-    prof = Path(r"E:\doordie\remotion-tmp\chrome_prof_" + case["lang"])
+    from lib.paths import TMP_DIR
+
+    prof = TMP_DIR / ("chrome_prof_" + case["lang"])
     prof.mkdir(parents=True, exist_ok=True)
+    chrome_exe = find_headless_chrome()
     res = subprocess.run(
         [
-            str(CHROME_EXE),
+            str(chrome_exe),
             "--headless",
             "--disable-gpu",
             "--no-sandbox",

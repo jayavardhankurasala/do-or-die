@@ -1,6 +1,5 @@
 import json
 import math
-import os
 import re
 import shutil
 import subprocess
@@ -16,18 +15,14 @@ WORKSPACE_DIR = Path(__file__).resolve().parent
 if str(WORKSPACE_DIR) not in sys.path:
     sys.path.insert(0, str(WORKSPACE_DIR))
 from lib.onsets import detect_audio_onsets  # noqa: E402
+from lib.paths import DOORDIE_ROOT, REFERENCES_DIR, TMP_DIR, configure_temp_env  # noqa: E402
 
-# Ensure temp dirs stay on E:/doordie/remotion-tmp
-TMP_ROOT = Path("E:/doordie/remotion-tmp")
-TMP_ROOT.mkdir(parents=True, exist_ok=True)
-os.environ["TEMP"] = str(TMP_ROOT)
-os.environ["TMP"] = str(TMP_ROOT)
-os.environ["REMOTION_TMP"] = str(TMP_ROOT)
-
-REFS_DIR = Path("E:/doordie/References")
-OUT_FRAMES_ROOT = Path("E:/doordie/.agents/skills/cartoon-3d-short/references/frames")
-OUT_SHEETS_ROOT = Path("E:/doordie/.agents/skills/cartoon-3d-short/references/sheets")
-OUT_METRICS_JSON = Path("E:/doordie/Workspace/refs_metrics.json")
+configure_temp_env()
+TMP_ROOT = TMP_DIR
+REFS_DIR = REFERENCES_DIR
+OUT_FRAMES_ROOT = DOORDIE_ROOT / ".agents" / "skills" / "cartoon-3d-short" / "references" / "frames"
+OUT_SHEETS_ROOT = DOORDIE_ROOT / ".agents" / "skills" / "cartoon-3d-short" / "references" / "sheets"
+OUT_METRICS_JSON = WORKSPACE_DIR / "refs_metrics.json"
 
 OUT_FRAMES_ROOT.mkdir(parents=True, exist_ok=True)
 OUT_SHEETS_ROOT.mkdir(parents=True, exist_ok=True)

@@ -1,11 +1,23 @@
 import json
+import shutil
+import sys
 from pathlib import Path
 
-ROOT = Path("E:/doordie/Workspace/test_short_01")
+ROOT = Path(__file__).resolve().parent
+WORKSPACE_DIR = ROOT.parent.parent
+if str(WORKSPACE_DIR) not in sys.path:
+    sys.path.insert(0, str(WORKSPACE_DIR))
+from lib.paths import SHARED_VENDOR_DIR  # noqa: E402
+
 WORDS_JSON = ROOT / "voice" / "words.json"
 HF_DIR = ROOT / "hf"
 COMP_DIR = HF_DIR / "compositions"
 COMP_DIR.mkdir(parents=True, exist_ok=True)
+if (SHARED_VENDOR_DIR / "three" / "build").exists():
+    vdst = HF_DIR / "assets" / "vendor"
+    vdst.mkdir(parents=True, exist_ok=True)
+    for fn in ("three.core.js", "three.module.js"):
+        shutil.copy2(SHARED_VENDOR_DIR / "three" / "build" / fn, vdst / fn)
 
 
 def build_caption_groups(words):

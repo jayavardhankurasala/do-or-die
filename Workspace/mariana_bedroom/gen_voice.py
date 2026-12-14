@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Trilingual voiceover synthesis, Bus 1 vocal processing, word timestamps, and beat timing summary."""
 
+import argparse
 import asyncio
 import importlib.metadata
 import json
@@ -18,6 +19,15 @@ from lib.paths import TMP_DIR, configure_temp_env  # noqa: E402
 configure_temp_env(set_whisper_home=True)
 
 import ffmpeg_master  # noqa: E402
+import numpy as np  # noqa: E402
+import soundfile as sf  # noqa: E402
+from lib.config import ALL_LANGS, resolve_target_langs  # noqa: E402
+from lib.tts import (  # noqa: E402
+    DEFAULT_TTS_PROFILES,
+    get_tts_profile,
+    tighten_indic_clauses,
+    trim_inter_sentence_dead_air,
+)
 from lib.voice_utils import (  # noqa: E402
     proportional_words_from_sentences,
     synth_with_boundary,
@@ -138,18 +148,27 @@ def probe_duration(wav_path: Path) -> float:
     )
 
 
-async def synthesize_case(c: dict) -> dict:
+async def _call_synth(text: str, voice: str, boundary: str, rate: str):
+    if rate == "+5%":
+        return await synth_with_boundary(text, voice, boundary, None)
+    return await synth_with_boundary(text, voice, boundary, None, rate=rate)
+
+
+async def synthesize_case(c: dict, *, tune_indic: bool = False, trim_dead_air: bool = False) -> dict:
     """Run TTS synthesis + timing alignment keeping audio bytes and boundary events from the exact same stream."""
     VOICE_DIR.mkdir(parents=True, exist_ok=True)
     TMP_DIR.mkdir(parents=True, exist_ok=True)
     lang = c["lang"]
-    text = c["text"]
+    profile = get_tts_profile(lang) if tune_indic else {"voice": c["voice"], "rate": "+5%"}
+    voice = c.get("voice") or profile["voice"]
+    rate = c.get("rate") or profile["rate"]
+    text = tighten_indic_clauses(c["text"], lang) if tune_indic else c["text"]
     mp3_path = VOICE_DIR / f"raw_{lang}.mp3"
     wav_path = VOICE_DIR / f"vo_{lang}.wav"
     words_voice_path = VOICE_DIR / f"words_{lang}.json"
     words_root_path = ROOT / f"words_{lang}.json"
 
-    word_events, sent_events, audio_bytes = await synth_with_boundary(text, c["voice"], "WordBoundary", None)
+    word_events, sent_events, audio_bytes = await _call_synth(text, voice, "WordBoundary", rate)
     timing_mode = "native_WordBoundary"
     timing_confidence = "high"
 
@@ -161,7 +180,7 @@ async def synthesize_case(c: dict) -> dict:
         words = [{"id": f"w{i}", **w} for i, w in enumerate(word_events)]
     elif lang in ("hi", "te"):
         # For Indic voices without native WordBoundary, prefer SentenceBoundary proportional alignment FIRST on the same stream
-        _, sent_events2, audio_bytes2 = await synth_with_boundary(text, c["voice"], "SentenceBoundary", None)
+        _, sent_events2, audio_bytes2 = await _call_synth(text, voice, "SentenceBoundary", rate)
         chosen_bytes = audio_bytes2 if sent_events2 else audio_bytes
         mp3_path.write_bytes(chosen_bytes)
         ffmpeg_master.process_vo(mp3_path, wav_path)
@@ -186,7 +205,7 @@ async def synthesize_case(c: dict) -> dict:
                 words = proportional_words_from_sentences(text, [], dur * 1000.0)
     else:
         # Non-Indic fallback without WordBoundary: re-use SentenceBoundary if needed or forced-lang faster-whisper
-        _, sent_events2, audio_bytes2 = await synth_with_boundary(text, c["voice"], "SentenceBoundary", None)
+        _, sent_events2, audio_bytes2 = await _call_synth(text, voice, "SentenceBoundary", rate)
         chosen_bytes = audio_bytes2 if sent_events2 else audio_bytes
         mp3_path.write_bytes(chosen_bytes)
         ffmpeg_master.process_vo(mp3_path, wav_path)
@@ -205,10 +224,24 @@ async def synthesize_case(c: dict) -> dict:
             timing_confidence = "medium" if sent_events2 else "low"
             words = proportional_words_from_sentences(text, sent_events2, dur * 1000.0)
 
+    trim_info: dict = {"trimmed_ms": 0.0}
+    if trim_dead_air:
+        samples, sr = sf.read(str(wav_path), dtype="float32", always_2d=False)
+        trimmed, words, trim_info = trim_inter_sentence_dead_air(
+            np.asarray(samples, dtype=np.float32),
+            int(sr),
+            words,
+            max_pause_ms=float(DEFAULT_TTS_PROFILES.get(lang, {}).get("max_pause_ms", 160.0)),
+        )
+        if trim_info.get("trimmed_ms", 0.0) > 0:
+            sf.write(str(wav_path), trimmed, int(sr), subtype="PCM_16")
+            dur = probe_duration(wav_path)
+            stats = ffmpeg_master.measure_media(wav_path)
+
     payload = {
         "lang": lang,
-        "voice": c["voice"],
-        "rate": "+5%",
+        "voice": voice,
+        "rate": rate,
         "timing_mode": timing_mode,
         "timing_confidence": timing_confidence,
         "tool_versions": get_tool_versions(),
@@ -219,6 +252,8 @@ async def synthesize_case(c: dict) -> dict:
         "true_peak_dbtp": stats["true_peak_dbtp"],
         "words": words,
     }
+    if trim_dead_air:
+        payload["dead_air_trimmed_ms"] = trim_info.get("trimmed_ms", 0.0)
     txt = json.dumps(payload, indent=2, ensure_ascii=False)
     words_voice_path.write_text(txt, encoding="utf-8")
     words_root_path.write_text(txt, encoding="utf-8")
@@ -229,10 +264,12 @@ async def synthesize_case(c: dict) -> dict:
     return payload
 
 
-async def run_all():
+async def run_all(target_langs: list[str] | None = None, *, tune_indic: bool = False, trim_dead_air: bool = False):
+    langs = set(target_langs) if target_langs is not None else set(ALL_LANGS)
     for cfg in VOICE_CONFIG:
-        c = load_script_case(cfg)
-        await synthesize_case(c)
+        if cfg["lang"] in langs:
+            c = load_script_case(cfg)
+            await synthesize_case(c, tune_indic=tune_indic, trim_dead_air=trim_dead_air)
     build_timing_summary()
 
 
@@ -470,5 +507,16 @@ def build_timing_summary(write: bool = True) -> dict:
     return summary
 
 
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--langs", nargs="+", default=None, choices=list(ALL_LANGS))
+    ap.add_argument("--all-langs", action="store_true", help="Synthesize all languages regardless of ENABLED_LANGS")
+    ap.add_argument("--tune-indic", action="store_true", help="Apply WP14 Indic speaking rates (+9% hi / +14% te)")
+    ap.add_argument("--trim-dead-air", action="store_true", help="Cap inter-sentence silence to <=160ms and shift word timings")
+    args = ap.parse_args()
+    target_langs = resolve_target_langs(args.langs, all_langs=args.all_langs)
+    asyncio.run(run_all(target_langs, tune_indic=args.tune_indic, trim_dead_air=args.trim_dead_air))
+
+
 if __name__ == "__main__":
-    asyncio.run(run_all())
+    main()

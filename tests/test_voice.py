@@ -78,3 +78,51 @@ def test_proportional_words_from_sentences_invariants():
     fb = gen_voice.proportional_words_from_sentences("one two three", [], 3000.0)
     assert len(fb) == 3
     assert fb[0]["start"] < fb[0]["end"] <= fb[-1]["end"]
+
+
+def test_trim_inter_sentence_dead_air_shifts_timestamps_and_respects_stop_down():
+    import numpy as np
+    from lib.tts import (
+        DEFAULT_TTS_PROFILES,
+        get_tts_profile,
+        tighten_indic_clauses,
+        trim_inter_sentence_dead_air,
+    )
+
+    sr = 48000
+    # 0.0-0.5s tone1, 0.5-1.2s silence (700ms gap), 1.2-1.7s tone2, 1.7-2.2s protected stop_down (500ms), 2.2-2.7s tone3
+    n_total = int(2.7 * sr)
+    sig = np.zeros(n_total, dtype=np.float32)
+    t1 = np.arange(int(0.5 * sr)) / sr
+    sig[0 : int(0.5 * sr)] = 0.2 * np.sin(2 * np.pi * 440.0 * t1)
+    sig[int(1.2 * sr) : int(1.7 * sr)] = 0.2 * np.sin(2 * np.pi * 520.0 * t1)
+    sig[int(2.2 * sr) : int(2.7 * sr)] = 0.2 * np.sin(2 * np.pi * 660.0 * t1)
+
+    words = [
+        {"id": "w0", "text": "one", "start": 0.0, "end": 0.5, "start_ms": 0.0, "end_ms": 500.0},
+        {"id": "w1", "text": "two", "start": 1.2, "end": 1.7, "start_ms": 1200.0, "end_ms": 1700.0},
+        {"id": "w2", "text": "three", "start": 2.2, "end": 2.7, "start_ms": 2200.0, "end_ms": 2700.0},
+    ]
+
+    trimmed, shifted, stats = trim_inter_sentence_dead_air(
+        sig,
+        sr,
+        words,
+        max_pause_ms=160.0,
+        protected_windows_s=[(1.7, 2.2)],
+    )
+    # 700ms gap trimmed down to ~160ms => ~540ms removed, protected 500ms gap untouched
+    assert 500.0 <= stats["trimmed_ms"] <= 580.0
+    assert len(stats["cuts"]) == 1
+    assert len(trimmed) < len(sig)
+    assert shifted[0]["start_ms"] == 0.0
+    assert abs((words[1]["start_ms"] - shifted[1]["start_ms"]) - stats["trimmed_ms"]) < 1.0
+    assert abs((words[2]["start_ms"] - shifted[2]["start_ms"]) - stats["trimmed_ms"]) < 1.0
+    # Protected gap between w1 end and w2 start remains ~500ms
+    assert abs((shifted[2]["start_ms"] - shifted[1]["end_ms"]) - 500.0) < 1.0
+
+    te_prof = get_tts_profile("te")
+    assert te_prof["rate"] == "+14%"
+    assert DEFAULT_TTS_PROFILES["hi"]["rate"] == "+9%"
+    assert "—" not in tighten_indic_clauses("గదిని—మారుస్తాం...", "te")
+

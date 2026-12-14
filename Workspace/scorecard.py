@@ -14,6 +14,7 @@ if str(WORKSPACE_DIR) not in sys.path:
 
 import analyze_all_frames  # noqa: E402
 from lib.audio_utils import measure_media  # noqa: E402
+from lib.config import resolve_target_langs  # noqa: E402
 from lib.paths import EXPORTS_DIR, TMP_DIR, configure_temp_env  # noqa: E402
 
 
@@ -148,11 +149,12 @@ def score_export(slug: str, lang: str) -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser(description="Closed-loop @verifier Style A + Audio Scorecard")
     ap.add_argument("--slug", required=True, help="Episode slug (reads Exports/<slug>_<lang>.mp4)")
-    ap.add_argument("--langs", default="en,hi,te", help="Comma-separated languages (default: en,hi,te)")
+    ap.add_argument("--langs", default=None, help="Comma-separated languages (default: ENABLED_LANGS).")
+    ap.add_argument("--all-langs", action="store_true", help="Score all languages (en,hi,te).")
     ap.add_argument("--strict", action="store_true", help="Exit non-zero if any metric status is 'fail'")
     args = ap.parse_args()
 
-    langs = [x.strip() for x in args.langs.split(",") if x.strip()]
+    langs = resolve_target_langs(args.langs, all_langs=args.all_langs)
     any_fail = False
     for lang in langs:
         card = score_export(args.slug, lang)

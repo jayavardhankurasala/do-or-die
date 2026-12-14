@@ -1,0 +1,35 @@
+{
+  "voice": "te-IN-MohanNeural",
+  "rate": "+14%",
+  "duration_s": 21.432,
+  "word_count": 38,
+  "trim_stats": {
+    "trimmed_ms": 0.0,
+    "cuts": [],
+    "max_pause_ms": 160.0
+  },
+  "wav_stats": {
+    "file": "E:\\doordie\\Workspace\\trilingual_test\\te_upgraded_sample.wav",
+    "integrated_lufs": -14.2,
+    "true_peak_dbtp": -1.6,
+    "lra_lu": 2.1
+  },
+  "mp4_stats": {
+    "file": "E:\\doordie\\Workspace\\trilingual_test\\te_upgraded_sample.mp4",
+    "integrated_lufs": -14.2,
+    "true_peak_dbtp": -1.6,
+    "lra_lu": 2.1
+  },
+  "loudnorm": {
+    "input_i": "-19.65",
+    "input_tp": "-6.66",
+    "input_lra": "2.20",
+    "input_thresh": "-30.17",
+    "output_i": "-14.19",
+    "output_tp": "-1.60",
+    "output_lra": "2.00",
+    "output_thresh": "-24.77",
+    "normalization_type": "dynamic",
+    "target_offset": "-0.01"
+  }
+}

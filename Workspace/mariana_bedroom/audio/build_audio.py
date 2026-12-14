@@ -14,6 +14,7 @@ if str(WORKSPACE_DIR) not in sys.path:
     sys.path.insert(0, str(WORKSPACE_DIR))
 import ffmpeg_master  # noqa: E402
 from lib.audio_utils import SR, add_at, db2amp, fade_edges, loop_fill  # noqa: E402
+from lib.config import ALL_LANGS, resolve_target_langs  # noqa: E402
 from lib.paths import configure_temp_env  # noqa: E402
 from lib.schemas import validate_json  # noqa: E402
 
@@ -461,16 +462,18 @@ def build_language(lang: str, timing_summary: dict, manifest: dict, density_mode
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--langs", nargs="+", default=["en", "hi", "te"], choices=["en", "hi", "te"])
+    ap.add_argument("--langs", nargs="+", default=None, choices=list(ALL_LANGS))
+    ap.add_argument("--all-langs", action="store_true", help="Build all languages (en, hi, te) regardless of ENABLED_LANGS")
     ap.add_argument("--density-mode", choices=["legacy", "motivated"], default="legacy")
     args = ap.parse_args()
+    target_langs = resolve_target_langs(args.langs, all_langs=args.all_langs)
 
     timing_summary = json.loads((VOICE_DIR / "timing_summary.json").read_text(encoding="utf-8"))
     validate_json(timing_summary, "timing_summary.schema.json", context="timing_summary")
     manifest = json.loads((RAW_DIR / "raw_manifest.json").read_text(encoding="utf-8"))
 
     report = {}
-    for lang in args.langs:
+    for lang in target_langs:
         print(f"=== Building 4-bus mix for {lang} ===")
         res = build_language(lang, timing_summary, manifest, density_mode=args.density_mode)
         report[lang] = res

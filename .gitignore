@@ -36,6 +36,7 @@ Workspace/secrets/*
 token_yt_*.json
 social_config.json
 Workspace/whisper-cache/
+Workspace/jobs/
 .env
 .env.*
 *.env

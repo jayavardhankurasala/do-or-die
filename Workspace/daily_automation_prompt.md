@@ -24,8 +24,8 @@ TRY:
    - Write Workspace/<slug>/facts.md listing every numeric/scientific claim in the planned script alongside its verified primary source URL.
    - HARD STOP: if any numeric or scientific claim cannot be verified with a reliable source URL, abort the run immediately and mark stage=fact_check FAILED.
 
-3. Transcreate & Synthesize Trilingual Voiceovers (en, hi, te) [Budget: <= 3 min] (`stage=voice_tts`):
-   - Author the retention escalation script into script_{en,hi,te}.md with inline timing markers.
+3. Transcreate & Synthesize Voiceovers (default: ENABLED_LANGS=['en']; override via --all-langs) [Budget: <= 3 min] (`stage=voice_tts`):
+   - Author the retention escalation script into script_{en,hi,te}.md with inline timing markers (keeping hi/te gated behind `Workspace/lib/config.py` until audio pacing passes QA).
    - Normalize spoken numbers/units per language, synthesize via edge-tts (en-US-AndrewMultilingualNeural, hi-IN-MadhurNeural, te-IN-MohanNeural), process Bus 1 via ffmpeg_master.py, and record words_{en,hi,te}.json + timing_summary.json.
 
 4. Build Visuals, Snapshot QA & Sequential Render/Audio/Mux [Budget: <= 10 min/lang] (`stage=render_mux`):
@@ -34,9 +34,9 @@ TRY:
    - Under the strict 1-process-at-a-time Render Mutex, build 4-bus mixes (earshot foley 1.3-1.5/s, ~900 Hz interior muffle, 0.35 s stop_down before twist), render EN/HI/TE sequentially, master/mux Exports/<slug>_{en,hi,te}.mp4, and assert `-14.2 +/- 0.3 LUFS` and `<= -1.0 dBTP` via `python Workspace/ffmpeg_master.py verify Exports/<slug>_<lang>.mp4 --assert`.
 
 5. Closed-Loop Scorecard, Drive Upload & Dry-Run Preflight [Budget: <= 4 min] (`stage=scorecard_delivery`):
-   - Run `python Workspace/scorecard.py --slug <slug> --langs en,hi,te` to generate `Workspace/<slug>/qa/scorecard_{en,hi,te}.json`.
+   - Run `python Workspace/scorecard.py --slug <slug>` (uses `ENABLED_LANGS`, or `--all-langs` when enabled) to generate `Workspace/<slug>/qa/scorecard_<lang>.json`.
    - Upload finished `Exports/<slug>_*.mp4` files to Google Drive `DoOrDie_Exports` via `gdrive mutate upload` and fetch Drive links via `gdrive readonly url`.
-   - Generate `Workspace/<slug>/metadata_{en,hi,te}.json` and run **preflight dry-run ONLY** (`python Workspace/publish_social.py --publish <slug> --langs en,hi,te --platforms youtube,instagram --dry-run`). NEVER run live social publishing unattended inside `/automation`.
+   - Generate `Workspace/<slug>/metadata_{en,hi,te}.json` and run **preflight dry-run ONLY** (`python Workspace/publish_social.py --publish <slug> --platforms youtube,instagram --dry-run`). NEVER run live social publishing unattended inside `/automation`.
    - Mark any consumed queued script in Inputs/ as processed by moving it to `Inputs/_done/` (or creating `<filename>.done`).
    - Append a concise run entry (IST timestamp, slug, durations, LUFS/true peak, scorecard summary, and Drive links) to `Workspace/automation_log.md`.
 

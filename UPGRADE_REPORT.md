@@ -99,3 +99,18 @@ python Workspace/scorecard.py --slug mariana_bedroom --langs en,hi,te
 ./run.ps1 dry-publish
 ./run.ps1 portal
 ```
+
+---
+
+## 6. v3.1 Release Summary (WP13 → WP17)
+
+**Branch:** `feat/studio-ui-and-audio-v31`
+
+- **WP13 (Language Feature Flags):** Added `Workspace/lib/config.py` with `ENABLED_LANGS: list[str] = ["en"]` (keeping Hindi `hi` and Telugu `te` intact and tested behind the flag via `--all-langs` / `--langs en,hi,te` or `DOORDIE_ENABLED_LANGS`).
+  - **1-Line Re-Enable:** Change `ENABLED_LANGS: list[str] = ["en"]` in `Workspace/lib/config.py` to `["en", "hi", "te"]` once audio approval is complete.
+- **WP14 (Telugu & Hindi Audio Pacing + Dead-Air Trimmer):** Added `Workspace/lib/tts.py` (`DEFAULT_TTS_PROFILES`: `te` `+14%`, `hi` `+9%`, `en` `+5%`), clause tightener, and `trim_inter_sentence_dead_air()` (capping inter-sentence pauses at `<= 160 ms` while protecting `0.35 s stop_down` windows and shifting word timestamps accurately).
+  - **Upgraded Telugu A/B Sample:** `Workspace/trilingual_test/te_upgraded_sample.mp4` (`Workspace/trilingual_test/te_upgraded_sample.wav`) generated with `te-IN-MohanNeural` (`+14%`), verified via `ffmpeg_master.py verify --assert` at **`-14.2 LUFS` / `-1.6 dBTP` (`2.1 LRA`, `21.432 s`)**.
+- **WP15 (Multi-Resolution & Aspect Ratio):** Added `resolve_dimensions()` in `Workspace/lib/scene_js.py` and `--resolution 720p|1080p` + `--aspect 9:16|16:9` in `Workspace/mariana_bedroom/build_hf.py` (auto-adapting `PerspectiveCamera` FOV/aspect and landscape HUD/caption safe zones while keeping default `720p` + `9:16` 100% byte-identical to WP0 baseline).
+- **WP16 (Dark Green-Space Studio UI + Single-Worker Queue):** Added `Workspace/lib/jobs.py` (`JobManager` enforcing strictly 1 active render job at a time) and upgraded `Workspace/phone_portal.py` to a responsive 2-column `#040a07` / `#00ff88` console with live progress dial (`/api/jobs/<id>`), language Beta badges, quality/aspect toggles, and CSP-strict JS.
+- **WP17 (Auto-Thumbnails & Expandable Metadata Drawer):** Added `Workspace/lib/thumbnails.py` (rendered `Exports/mariana_bedroom_en_thumb.png` `1080x1920`), `/thumb/<name>`, `/api/metadata/<slug>/<lang>`, and expandable 4-box metadata drawers (`Title`, `YouTube Description`, `YouTube Tags`, `Instagram Caption & Hashtags`) with HTTP LAN `document.execCommand('copy')` clipboard fallback.
+

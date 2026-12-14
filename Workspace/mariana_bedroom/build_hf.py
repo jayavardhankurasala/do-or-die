@@ -10,7 +10,7 @@ if str(WORKSPACE_DIR) not in sys.path:
     sys.path.insert(0, str(WORKSPACE_DIR))
 from lib.captions import build_caption_groups  # noqa: E402
 from lib.paths import SHARED_VENDOR_DIR  # noqa: E402
-from lib.scene_js import js_seeded_fn  # noqa: E402
+from lib.scene_js import js_seeded_fn, resolve_dimensions  # noqa: E402
 from lib.schemas import validate_json  # noqa: E402
 
 ROOT = WORKSPACE_DIR / "mariana_bedroom"
@@ -191,13 +191,18 @@ def load_timing_for_lang(lang: str) -> tuple[dict, list[dict]]:
     return cues, words
 
 
-def make_captions_html(groups: list[dict], lang: str) -> str:
+def make_captions_html(groups: list[dict], lang: str, aspect: str = "9:16") -> str:
     font_family, font_src = FONT_FILES[lang]
     is_indic = lang in ("hi", "te")
     letter_spacing = "normal" if is_indic else "-0.02em"
     line_height = "1.28" if is_indic else "1.08"
     base_size = 42 if is_indic else 45
     small_size = 36 if is_indic else 39
+    is_landscape = aspect == "16:9"
+    cap_bottom = "14%" if is_landscape else "31.5%"
+    cap_max_w = 980 if is_landscape else 616
+    cap_w = 1280 if is_landscape else 720
+    cap_h = 720 if is_landscape else 1280
 
     clips_html = []
     js_tweens = []
@@ -242,7 +247,7 @@ def make_captions_html(groups: list[dict], lang: str) -> str:
       position: absolute;
       left: 0;
       width: 100%;
-      bottom: 31.5%;
+      bottom: {cap_bottom};
       transform: translateY(50%);
       display: flex;
       justify-content: center;
@@ -264,11 +269,11 @@ def make_captions_html(groups: list[dict], lang: str) -> str:
       text-shadow:
         0 4px 0 #0b0a0c,
         0 7px 14px rgba(0, 0, 0, 0.55);
-      max-width: 616px;
+      max-width: {cap_max_w}px;
       white-space: normal;
     }}
   </style>
-  <div id="root" data-composition-id="captions" data-width="720" data-height="1280">
+  <div id="root" data-composition-id="captions" data-width="{cap_w}" data-height="{cap_h}">
 {clips_block}
   </div>
   <script>
@@ -280,8 +285,15 @@ def make_captions_html(groups: list[dict], lang: str) -> str:
 """
 
 
-def make_index_html(lang: str, cues: dict, scale: float = 1.0, localize_hud: bool = False) -> str:
-    """Render HyperFrames index.html (default canvas 720x1280 @ scale=1.0; opt-in --scale 1.5 -> 1080x1920)."""
+def make_index_html(
+    lang: str,
+    cues: dict,
+    scale: float = 1.0,
+    localize_hud: bool = False,
+    resolution: str = "720p",
+    aspect: str = "9:16",
+) -> str:
+    """Render HyperFrames index.html (default 720x1280 @ 9:16 scale=1.0; supports 720p/1080p x 9:16/16:9)."""
     dur = cues["duration"]
     copy = (HUD_COPY_LOCALIZED if localize_hud else HUD_COPY)[lang]
     c_json = json.dumps(cues)
@@ -289,8 +301,12 @@ def make_index_html(lang: str, cues: dict, scale: float = 1.0, localize_hud: boo
     channel_json = json.dumps(channel_handle)
     seeded_js = js_seeded_fn(indent=6)
 
-    w_px = int(round(720 * scale))
-    h_px = int(round(1280 * scale))
+    w_px, h_px = resolve_dimensions(resolution=resolution, aspect=aspect, scale=scale)
+    is_landscape = aspect == "16:9"
+    base_hud_w = 1280 if is_landscape else 720
+    base_hud_h = 720 if is_landscape else 1280
+    hud_scale = w_px / base_hud_w
+    cam_fov = 34 if is_landscape else 42
     hud_font_family = '"MontserratCap", "Montserrat", sans-serif'
     extra_font_face = ""
     if localize_hud and lang in ("hi", "te"):
@@ -305,8 +321,19 @@ def make_index_html(lang: str, cues: dict, scale: float = 1.0, localize_hud: boo
         )
         hud_font_family = f'"{loc_ff}", "MontserratCap", sans-serif'
     hud_scale_css = (
-        f"\n        width: 720px;\n        height: 1280px;\n        transform: scale({scale});\n        transform-origin: top left;"
-        if abs(scale - 1.0) > 1e-6
+        f"\n        width: {base_hud_w}px;\n        height: {base_hud_h}px;\n        transform: scale({hud_scale:g});\n        transform-origin: top left;"
+        if abs(hud_scale - 1.0) > 1e-6
+        else ""
+    )
+    landscape_css = (
+        "\n      .depth-badge { top: 44px; }"
+        "\n      .speed-pill { top: 20px; }"
+        "\n      .callout-wrap { top: 68px !important; }"
+        "\n      #pip-psi { top: 44px; }"
+        "\n      #alert-bang { top: 148px; left: 260px; }"
+        "\n      #phone-popup { top: 44px; }"
+        "\n      #bonk-burst { top: 280px; right: 220px; }"
+        if is_landscape
         else ""
     )
 
@@ -565,7 +592,7 @@ def make_index_html(lang: str, cues: dict, scale: float = 1.0, localize_hud: boo
         position: absolute;
         inset: 0;
         z-index: 10;{hud_scale_css}
-      }}
+      }}{landscape_css}
     </style>
   </head>
   <body>
@@ -664,8 +691,8 @@ def make_index_html(lang: str, cues: dict, scale: float = 1.0, localize_hud: boo
         data-duration="{dur}"
         data-track-index="3"
         data-track-kind="captions"
-        data-width="720"
-        data-height="1280"
+        data-width="{base_hud_w}"
+        data-height="{base_hud_h}"
       ></div>
     </div>
 
@@ -726,7 +753,7 @@ def make_index_html(lang: str, cues: dict, scale: float = 1.0, localize_hud: boo
       scene.background = new THREE.Color(0x0b1d33);
       scene.fog = new THREE.FogExp2(0x0b1d33, 0.024);
 
-      const camera = new THREE.PerspectiveCamera(42, {w_px} / {h_px}, 0.2, 120);
+      const camera = new THREE.PerspectiveCamera({cam_fov}, {w_px} / {h_px}, 0.2, 120);
 
       // EffectComposer: Ink outlines + PCFShadowMap -> RenderPass -> UnrealBloomPass -> Linear Grade -> OutputPass (Neutral)
       const rt = new THREE.WebGLRenderTarget({w_px}, {h_px}, {{
@@ -1789,30 +1816,59 @@ def sync_vendor_assets() -> None:
         shutil.copytree(SHARED_VENDOR_DIR, dst, dirs_exist_ok=True)
 
 
-def build_lang(lang: str, scale: float = 1.0, localize_hud: bool = False) -> None:
+def build_lang(
+    lang: str,
+    scale: float = 1.0,
+    localize_hud: bool = False,
+    resolution: str = "720p",
+    aspect: str = "9:16",
+) -> None:
     COMP_DIR.mkdir(parents=True, exist_ok=True)
     sync_vendor_assets()
     cues, words = load_timing_for_lang(lang)
     groups = build_caption_groups(words, lang, cues["duration"])
 
-    (COMP_DIR / "captions.html").write_text(make_captions_html(groups, lang), encoding="utf-8")
+    (COMP_DIR / "captions.html").write_text(make_captions_html(groups, lang, aspect=aspect), encoding="utf-8")
     (HF_DIR / "index.html").write_text(
-        make_index_html(lang, cues, scale=scale, localize_hud=localize_hud),
+        make_index_html(
+            lang,
+            cues,
+            scale=scale,
+            localize_hud=localize_hud,
+            resolution=resolution,
+            aspect=aspect,
+        ),
         encoding="utf-8",
     )
     (ROOT / f"caption_groups_{lang}.json").write_text(json.dumps(groups, ensure_ascii=False, indent=2), encoding="utf-8")
     (ROOT / f"cues_{lang}.json").write_text(json.dumps(cues, indent=2), encoding="utf-8")
-    print(f"[{lang}] Built HF project: duration={cues['duration']}s, scale={scale}, caption_groups={len(groups)}, cues={cues}")
+    w_px, h_px = resolve_dimensions(resolution=resolution, aspect=aspect, scale=scale)
+    print(
+        f"[{lang}] Built HF project: {w_px}x{h_px} ({aspect} {resolution}), "
+        f"duration={cues['duration']}s, scale={scale}, caption_groups={len(groups)}"
+    )
 
 
 def main():
     parser = argparse.ArgumentParser(description="Build HyperFrames composition for Mariana Bedroom.")
     parser.add_argument("--lang", choices=["en", "hi", "te"], required=True, help="Target language to build into hf/")
     parser.add_argument(
+        "--resolution",
+        choices=["720p", "1080p"],
+        default="720p",
+        help="Target output resolution preset (default 720p)",
+    )
+    parser.add_argument(
+        "--aspect",
+        choices=["9:16", "16:9"],
+        default="9:16",
+        help="Target aspect ratio preset (default 9:16 Shorts/Reels)",
+    )
+    parser.add_argument(
         "--scale",
         type=float,
         default=1.0,
-        help="Canvas resolution scale (default 1.0 = 720x1280; 1.5 = native 1080x1920)",
+        help="Legacy canvas resolution scale when using 720p + 9:16 (default 1.0 = 720x1280; 1.5 = 1080x1920)",
     )
     parser.add_argument(
         "--localize-hud",
@@ -1820,7 +1876,13 @@ def main():
         help="Opt-in: localize HUD callout badges to target language script (default keeps English callouts)",
     )
     args = parser.parse_args()
-    build_lang(args.lang, scale=args.scale, localize_hud=args.localize_hud)
+    build_lang(
+        args.lang,
+        scale=args.scale,
+        localize_hud=args.localize_hud,
+        resolution=args.resolution,
+        aspect=args.aspect,
+    )
 
 
 if __name__ == "__main__":

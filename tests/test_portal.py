@@ -3,6 +3,7 @@
 import http.client
 import json
 import threading
+import time
 from pathlib import Path
 from urllib.parse import urlencode
 
@@ -220,3 +221,162 @@ def test_parse_range_header_unit_cases():
     assert phone_portal.parse_range_header("bytes=50-10", 100)[0] == 416
     assert phone_portal.parse_range_header("bytes=-", 100)[0] == 416
     assert phone_portal.parse_range_header("items=0-5", 100)[0] == 416
+
+
+def test_wp16_job_queue_serialization_and_validation(tmp_path: Path):
+    import threading
+
+    active_count = 0
+    max_concurrent = 0
+    lock = threading.Lock()
+
+    def fake_runner(job, progress):
+        nonlocal active_count, max_concurrent
+        with lock:
+            active_count += 1
+            max_concurrent = max(max_concurrent, active_count)
+        progress("3D Scene", 50, "rendering")
+        time.sleep(0.08)
+        out = []
+        for lang in job["langs"]:
+            mp4 = tmp_path / "Exports" / f"{job['slug']}_{lang}.mp4"
+            th = tmp_path / "Exports" / f"{job['slug']}_{lang}_thumb.png"
+            mp4.write_bytes(b"MP4")
+            th.write_bytes(b"\x89PNG\r\n\x1a\n")
+            out.append({"lang": lang, "video": mp4.name, "thumb": th.name})
+        with lock:
+            active_count -= 1
+        return out
+
+    (tmp_path / "Workspace").mkdir(parents=True, exist_ok=True)
+    (tmp_path / "Exports").mkdir(parents=True, exist_ok=True)
+    (tmp_path / "Workspace" / ".portal_pin").write_text("4242\n", encoding="utf-8")
+    srv = phone_portal.PortalServer(
+        ("127.0.0.1", 0),
+        phone_portal.PortalHandler,
+        studio_root=tmp_path,
+        pin_digits=4,
+        failure_delay_s=0.0,
+        job_runner=fake_runner,
+    )
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+    try:
+        cookie = _login(srv)
+        hdrs = {"Cookie": cookie, "Content-Type": "application/json"}
+
+        # Reject invalid aspect / resolution cleanly
+        s_bad, _, _ = _req(
+            srv,
+            "POST",
+            "/api/jobs",
+            body=json.dumps({"slug": "bad", "script": "hello", "aspect": "4:3"}).encode(),
+            headers=hdrs,
+        )
+        assert s_bad == 400
+
+        # Enqueue two back-to-back jobs and confirm single-worker lock keeps max_concurrent == 1
+        s1, _, b1 = _req(
+            srv,
+            "POST",
+            "/api/jobs",
+            body=json.dumps({
+                "slug": "abyss_1",
+                "script": "Hello world script",
+                "langs": ["en"],
+                "resolution": "1080p",
+                "aspect": "16:9",
+            }).encode(),
+            headers=hdrs,
+        )
+        s2, _, b2 = _req(
+            srv,
+            "POST",
+            "/api/jobs",
+            body=json.dumps({
+                "slug": "abyss_2",
+                "script": "Second topic",
+                "langs": ["en", "te"],
+                "resolution": "720p",
+                "aspect": "9:16",
+            }).encode(),
+            headers=hdrs,
+        )
+        assert s1 == 202 and s2 == 202
+        j1 = json.loads(b1)["job"]["job_id"]
+        j2 = json.loads(b2)["job"]["job_id"]
+
+        deadline = time.time() + 5.0
+        while time.time() < deadline:
+            _, _, sj = _req(srv, "GET", f"/api/jobs/{j2}", headers={"Cookie": cookie})
+            rec2 = json.loads(sj)["job"]
+            if rec2["state"] == "completed":
+                break
+            time.sleep(0.05)
+
+        _, _, sj1 = _req(srv, "GET", f"/api/jobs/{j1}", headers={"Cookie": cookie})
+        rec1 = json.loads(sj1)["job"]
+        assert rec1["state"] == "completed" and rec1["progress"] == 100, rec1
+        assert rec1["resolution"] == "1080p" and rec1["aspect"] == "16:9", rec1
+        assert rec2["state"] == "completed" and rec2["progress"] == 100, rec2
+        assert max_concurrent == 1
+
+        # UI contains Green-Space controls, Beta badges, HTTP clipboard fallback, and zero inline onclick=
+        _, _, page = _req(srv, "GET", "/", headers={"Cookie": cookie})
+        html_txt = page.decode("utf-8")
+        assert "DoOrDie Green-Space Studio" in html_txt
+        assert "Beta" in html_txt
+        assert "execCommand" in html_txt
+        assert "onclick=" not in html_txt.lower()
+    finally:
+        srv.shutdown()
+        srv.server_close()
+
+
+def test_wp17_thumbnails_and_metadata_endpoints(portal_srv):
+    srv, tmp_path = portal_srv
+    (tmp_path / "Exports").mkdir(parents=True, exist_ok=True)
+    ep_dir = tmp_path / "Workspace" / "mariana_bedroom"
+    ep_dir.mkdir(parents=True, exist_ok=True)
+    (ep_dir / "metadata_en.json").write_text(
+        json.dumps({
+            "lang": "en",
+            "title": "Mariana Bedroom #Shorts",
+            "description": "Deep sea physics.",
+            "tags": ["Mariana", "Shorts"],
+            "instagram_caption": "Deep sea! #Reels",
+        }),
+        encoding="utf-8",
+    )
+    (tmp_path / "Exports" / "mariana_bedroom_en.mp4").write_bytes(b"FAKE_MP4")
+    png_bytes = b"\x89PNG\r\n\x1a\nfake_png_payload"
+    (tmp_path / "Exports" / "mariana_bedroom_en_thumb.png").write_bytes(png_bytes)
+
+    # Unauthenticated blocked cleanly
+    s_unauth_m, _, _ = _req(srv, "GET", "/api/metadata/mariana_bedroom/en")
+    s_unauth_t, _, _ = _req(srv, "GET", "/thumb/mariana_bedroom_en_thumb.png")
+    assert s_unauth_m == 401 and s_unauth_t == 401
+
+    cookie = _login(srv)
+    s_st, _, b_st = _req(srv, "GET", "/api/status", headers={"Cookie": cookie})
+    assert s_st == 200
+    exports = json.loads(b_st)["exports"]
+    assert exports[0]["thumb"] == "mariana_bedroom_en_thumb.png"
+    assert exports[0]["slug"] == "mariana_bedroom"
+
+    s_meta, _, b_meta = _req(srv, "GET", "/api/metadata/mariana_bedroom/en", headers={"Cookie": cookie})
+    assert s_meta == 200
+    meta = json.loads(b_meta)
+    assert meta["title"] == "Mariana Bedroom #Shorts"
+    assert meta["tags_csv"] == "Mariana, Shorts"
+    assert meta["instagram_caption"] == "Deep sea! #Reels"
+
+    # Bad slug traversal rejected
+    s_bad, _, _ = _req(srv, "GET", "/api/metadata/..%2Fsecret/en", headers={"Cookie": cookie})
+    assert s_bad == 400
+
+    s_th, hdr_th, d_th = _req(srv, "GET", "/download/mariana_bedroom_en_thumb.png", headers={"Cookie": cookie})
+    assert s_th == 200
+    assert d_th == png_bytes
+    assert "attachment" in hdr_th["content-disposition"]
+    assert "image/png" in hdr_th["content-type"]

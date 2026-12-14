@@ -20,6 +20,7 @@ import requests
 WORKSPACE_DIR = Path(__file__).resolve().parent
 if str(WORKSPACE_DIR) not in sys.path:
     sys.path.insert(0, str(WORKSPACE_DIR))
+from lib.config import ALL_LANGS, resolve_target_langs  # noqa: E402
 from lib.paths import DOORDIE_ROOT  # noqa: E402
 from lib.schemas import validate_json  # noqa: E402
 
@@ -597,7 +598,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Trilingual official publisher for YouTube Shorts and Instagram Reels.")
     ap.add_argument("--auth-yt", choices=VALID_LANGS, help="Run one-time OAuth flow for YouTube channel (en|hi|te).")
     ap.add_argument("--publish", metavar="SLUG", help="Slug to publish (reads Exports/<slug>_<lang>.mp4).")
-    ap.add_argument("--langs", default="en,hi,te", help="Comma-separated languages (default: en,hi,te).")
+    ap.add_argument("--langs", default=None, help="Comma-separated languages (default: ENABLED_LANGS from lib/config.py).")
+    ap.add_argument("--all-langs", action="store_true", help="Override ENABLED_LANGS and run all languages (en,hi,te).")
     ap.add_argument("--platforms", default="youtube,instagram", help="Comma-separated platforms (default: youtube,instagram).")
     ap.add_argument("--privacy", choices=("private", "unlisted", "public"), help="Override YouTube privacyStatus.")
     ap.add_argument("--dry-run", action="store_true", help="Validate files, metadata, routing, and payloads without uploading.")
@@ -610,10 +612,10 @@ def main() -> int:
         auth_youtube(args.auth_yt)
         return 0
     if args.publish:
-        langs = [x.strip() for x in args.langs.split(",") if x.strip()]
+        langs = resolve_target_langs(args.langs, all_langs=args.all_langs)
         plats = [x.strip() for x in args.platforms.split(",") if x.strip()]
         for lang_code in langs:
-            if lang_code not in VALID_LANGS:
+            if lang_code not in ALL_LANGS:
                 raise ValueError(f"Invalid lang: {lang_code}")
         for plat in plats:
             if plat not in VALID_PLATFORMS:

@@ -77,8 +77,9 @@ Adapt every hook, escalation turn (*"If you X -> But problem -> So you upgrade -
 - **Telugu:** `te-IN-MohanNeural` (male) / `te-IN-ShrutiNeural` (female)
 - **Timing Rule:** Capture native `WordBoundary` millisecond offsets from `edge-tts`; if a voice yields `SentenceBoundary` only (zero `WordBoundary` chunks), automatically split sentence intervals proportionally across words (weighted by character/grapheme length) into `words_<lang>.json` so `1–2` word kinetic captions (`31.5%` bottom for Style A) remain locked to every beat.
 
-### D. Multilingual Outputs (`E:\doordie\Exports\`)
-Render each language composition sequentially under the 8 GB RAM mutex (`build_hf.py --lang <lang>` -> `hyperframes render` -> `ffmpeg_master.py mux`), exporting:
+### D. Language Feature Gate (`Workspace/lib/config.py`) & Outputs (`E:\doordie\Exports\`)
+- **Active Default (`ENABLED_LANGS = ["en"]`):** English (`en`) is active by default; Hindi (`hi`) and Telugu (`te`) remain fully intact and tested behind the feature gate (re-enable via `ENABLED_LANGS = ["en", "hi", "te"]` or `--all-langs` / `--langs en,hi,te` after audio pacing approval).
+- Render each enabled language composition sequentially under the 8 GB RAM mutex (`build_hf.py --lang <lang>` -> `hyperframes render` -> `ffmpeg_master.py mux`), exporting:
 - `E:\doordie\Exports\<slug>_en.mp4`
 - `E:\doordie\Exports\<slug>_hi.mp4`
 - `E:\doordie\Exports\<slug>_te.mp4`

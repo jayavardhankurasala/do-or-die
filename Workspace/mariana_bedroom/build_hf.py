@@ -1,8 +1,16 @@
 import argparse
+import html
 import json
+import os
 from pathlib import Path
 
-ROOT = Path(r"E:\doordie\Workspace\mariana_bedroom")
+DEFAULT_WIN_ROOT = Path(r"E:\doordie")
+STUDIO_ROOT = (
+    Path(os.environ["DOORDIE_ROOT"])
+    if os.environ.get("DOORDIE_ROOT")
+    else (DEFAULT_WIN_ROOT if DEFAULT_WIN_ROOT.exists() else Path(__file__).resolve().parent.parent.parent)
+)
+ROOT = STUDIO_ROOT / "Workspace" / "mariana_bedroom"
 HF_DIR = ROOT / "hf"
 COMP_DIR = HF_DIR / "compositions"
 VOICE_DIR = ROOT / "voice"
@@ -19,7 +27,8 @@ CHANNEL_HANDLES = {
     "te": "@cosmos-tel",
 }
 
-# Localized HUD copy (short crisp callouts matching Style A + user brief)
+# Default HUD copy keeps crisp English callout badges across all three languages
+# (Style A invariant; pass --localize-hud to opt into Devanagari/Telugu HUD text).
 HUD_COPY = {
     "en": {
         "depth_tag": "MARIANA TRENCH",
@@ -68,6 +77,40 @@ HUD_COPY = {
     },
 }
 
+HUD_COPY_LOCALIZED = {
+    "en": HUD_COPY["en"],
+    "hi": {
+        "depth_tag": "मरियाना ट्रेंच",
+        "depth_val": "11,000M",
+        "psi_title": "16,000 PSI",
+        "psi_sub": "क्रश प्रेशर",
+        "bathysphere": "बाथिस्फीयर",
+        "life_top": "क्लोज्ड-लूप",
+        "life_bot": "लाइफ सपोर्ट",
+        "geo_top": "जियोथर्मल",
+        "geo_bot": "हार्वेस्टिंग",
+        "phone_hdr": "डीप ईट्स",
+        "phone_msg": "ऑर्डर कैंसल:",
+        "phone_sub": "बहुत गहराई",
+        "bonk": "ठक!",
+    },
+    "te": {
+        "depth_tag": "మరియానా ట్రెంచ్",
+        "depth_val": "11,000M",
+        "psi_title": "16,000 PSI",
+        "psi_sub": "క్రష్ ప్రెషర్",
+        "bathysphere": "బాతిస్పియర్",
+        "life_top": "క్లోజ్డ్-లూప్",
+        "life_bot": "లైఫ్ సపోర్ట్",
+        "geo_top": "జియోథర్మల్",
+        "geo_bot": "హార్వెస్టింగ్",
+        "phone_hdr": "డీప్ ఈట్స్",
+        "phone_msg": "ఆర్డర్ క్యాన్సిల్:",
+        "phone_sub": "చాలా లోతు",
+        "bonk": "ధబ్!",
+    },
+}
+
 # Fallback beat cues (in seconds) used only before @script-i18n writes timing_summary.json
 DEFAULT_TIMING = {
     "duration": 36.0,
@@ -94,8 +137,8 @@ def load_timing_for_lang(lang: str) -> tuple[dict, list[dict]]:
     if words_path.exists():
         wdata = json.loads(words_path.read_text(encoding="utf-8"))
         words = wdata.get("words", [])
-        if wdata.get("duration"):
-            audio_dur = float(wdata["duration"])
+        if wdata.get("duration_s") or wdata.get("duration"):
+            audio_dur = float(wdata.get("duration_s") or wdata.get("duration"))
         elif words:
             audio_dur = max(audio_dur, float(words[-1]["end"]) + 0.6)
 
@@ -211,15 +254,17 @@ def make_captions_html(groups: list[dict], lang: str) -> str:
         e = g["end"]
         d = round(max(0.18, e - s), 3)
         fsize = base_size if len(g["text"]) <= 13 else small_size
+        safe_txt = html.escape(g["text"], quote=False)
         clips_html.append(
             f'    <div id="{cid}" class="clip cap-group" data-start="{s}" data-duration="{d}" data-layout-allow-safe-zone>\n'
-            f'      <span id="{cid}_txt" class="cap-text" style="font-size:{fsize}px">{g["text"]}</span>\n'
+            f'      <span id="{cid}_txt" class="cap-text" style="font-size:{fsize}px">{safe_txt}</span>\n'
             f'    </div>'
         )
+        sel_js = json.dumps(f"#{cid}_txt")
         js_tweens.append(
-            f'    tl.fromTo("#{cid}_txt", {{ scale: 0.84, opacity: 0 }}, {{ scale: 1.07, opacity: 1, duration: 0.033, ease: "power2.out" }}, {s});\n'
-            f'    tl.to("#{cid}_txt", {{ scale: 1.0, duration: 0.033, ease: "power2.inOut" }}, {round(s + 0.033, 4)});\n'
-            f'    tl.set("#{cid}_txt", {{ opacity: 0, visibility: "hidden" }}, {round(max(s + 0.08, e - 0.005), 4)});'
+            f'    tl.fromTo({sel_js}, {{ scale: 0.84, opacity: 0 }}, {{ scale: 1.07, opacity: 1, duration: 0.033, ease: "power2.out" }}, {s});\n'
+            f'    tl.to({sel_js}, {{ scale: 1.0, duration: 0.033, ease: "power2.inOut" }}, {round(s + 0.033, 4)});\n'
+            f'    tl.set({sel_js}, {{ opacity: 0, visibility: "hidden" }}, {round(max(s + 0.08, e - 0.005), 4)});'
         )
 
     clips_block = "\n".join(clips_html)
@@ -282,20 +327,40 @@ def make_captions_html(groups: list[dict], lang: str) -> str:
 """
 
 
-def make_index_html(lang: str, cues: dict) -> str:
+def make_index_html(lang: str, cues: dict, scale: float = 1.0, localize_hud: bool = False) -> str:
+    """Render HyperFrames index.html (default canvas 720x1280 @ scale=1.0; opt-in --scale 1.5 -> 1080x1920)."""
     dur = cues["duration"]
-    copy = HUD_COPY[lang]
+    copy = (HUD_COPY_LOCALIZED if localize_hud else HUD_COPY)[lang]
     c_json = json.dumps(cues)
     channel_handle = CHANNEL_HANDLES.get(lang, "@cosmos-en")
     channel_json = json.dumps(channel_handle)
 
-    t_b1_drop = cues["beat1_drop"]
+    w_px = int(round(720 * scale))
+    h_px = int(round(1280 * scale))
+    hud_font_family = '"MontserratCap", "Montserrat", sans-serif'
+    extra_font_face = ""
+    if localize_hud and lang in ("hi", "te"):
+        loc_ff, loc_src = FONT_FILES[lang]
+        extra_font_face = (
+            f'\n      @font-face {{\n'
+            f'        font-family: "{loc_ff}";\n'
+            f'        src: url("{loc_src}") format("truetype");\n'
+            f'        font-weight: 800;\n'
+            f'        font-style: normal;\n'
+            f'      }}'
+        )
+        hud_font_family = f'"{loc_ff}", "MontserratCap", sans-serif'
+    hud_scale_css = (
+        f"\n        width: 720px;\n        height: 1280px;\n        transform: scale({scale});\n        transform-origin: top left;"
+        if abs(scale - 1.0) > 1e-6
+        else ""
+    )
+
     t_b1_crush = cues["beat1_crush"]
     t_b1_psi = cues["beat1_psi"]
     t_b2 = cues["beat2_sphere"]
     t_b3 = cues["beat3_life"]
     t_b4 = cues["beat4_geo"]
-    t_b4_pwr = cues["beat4_power"]
     t_b5 = cues["beat5_cozy"]
     t_b6_twist = cues["beat6_twist"]
     t_b6_bonk = cues["beat6_bonk"]
@@ -314,8 +379,17 @@ def make_index_html(lang: str, cues: dict) -> str:
 <html lang="{lang}">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=720, height=1280" />
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <meta name="viewport" content="width={w_px}, height={h_px}" />
+    <script src="./assets/vendor/gsap.min.js"></script>
+    <script>
+      window.__sceneReady = false;
+      window.__hfPendingSeek = null;
+      window.addEventListener("hf-seek", (e) => {{
+        if (!window.__sceneReady && e && e.detail) {{
+          window.__hfPendingSeek = e.detail.time;
+        }}
+      }});
+    </script>
     <script type="importmap">
       {{
         "imports": {{
@@ -330,26 +404,26 @@ def make_index_html(lang: str, cues: dict) -> str:
         src: url("assets/fonts/Montserrat-ExtraBold.ttf") format("truetype");
         font-weight: 800;
         font-style: normal;
-      }}
+      }}{extra_font_face}
       * {{ margin: 0; padding: 0; box-sizing: border-box; }}
       html, body {{
-        width: 720px;
-        height: 1280px;
+        width: {w_px}px;
+        height: {h_px}px;
         overflow: hidden;
         background: #0b1d33;
-        font-family: "MontserratCap", "Montserrat", sans-serif;
+        font-family: {hud_font_family};
       }}
       #root {{
         position: relative;
-        width: 720px;
-        height: 1280px;
+        width: {w_px}px;
+        height: {h_px}px;
         overflow: hidden;
       }}
       #scene3d {{
         position: absolute;
         inset: 0;
-        width: 720px;
-        height: 1280px;
+        width: {w_px}px;
+        height: {h_px}px;
         display: block;
         z-index: 1;
       }}
@@ -357,7 +431,7 @@ def make_index_html(lang: str, cues: dict) -> str:
         position: absolute;
         inset: 0;
         z-index: 5;
-        pointer-events: none;
+        pointer-events: none;{hud_scale_css}
       }}
       .depth-badge {{
         position: absolute;
@@ -536,7 +610,7 @@ def make_index_html(lang: str, cues: dict) -> str:
       #captions-host {{
         position: absolute;
         inset: 0;
-        z-index: 10;
+        z-index: 10;{hud_scale_css}
       }}
     </style>
   </head>
@@ -547,17 +621,17 @@ def make_index_html(lang: str, cues: dict) -> str:
       data-start="0"
       data-duration="{dur}"
       data-fps="30"
-      data-width="720"
-      data-height="1280"
+      data-width="{w_px}"
+      data-height="{h_px}"
     >
-      <canvas id="scene3d" width="720" height="1280" data-layout-allow-overflow></canvas>
+      <canvas id="scene3d" width="{w_px}" height="{h_px}" data-layout-allow-overflow></canvas>
 
       <div id="hud-layer">
         <!-- Beat 1: Depth Badge (0.15s -> crush) -->
         <div id="badge-depth" class="clip depth-badge" data-start="0.15" data-duration="{d_depth}" data-track-index="1">
           <div id="badge-depth-inner">
-            <div class="depth-tag">{copy['depth_tag']}</div>
-            <div class="depth-val">{copy['depth_val']}</div>
+            <div class="depth-tag">{html.escape(copy['depth_tag'])}</div>
+            <div class="depth-val">{html.escape(copy['depth_val'])}</div>
           </div>
         </div>
 
@@ -575,8 +649,8 @@ def make_index_html(lang: str, cues: dict) -> str:
             <path d="M198 52 L176 52 L176 42 L161 59 L176 76 L176 66 L198 66 Z" fill="#ef4444" stroke="#0b0a0c" stroke-width="3"/>
             <path d="M98 4 L98 14 L88 14 L105 25 L122 14 L112 14 L112 4 Z" fill="#ef4444" stroke="#0b0a0c" stroke-width="3"/>
           </svg>
-          <div class="pip-title">{copy['psi_title']}</div>
-          <div class="pip-sub">{copy['psi_sub']}</div>
+          <div class="pip-title">{html.escape(copy['psi_title'])}</div>
+          <div class="pip-sub">{html.escape(copy['psi_sub'])}</div>
         </div>
 
         <!-- Beat 2: >> Montage Pill + BATHYSPHERE Header -->
@@ -585,23 +659,23 @@ def make_index_html(lang: str, cues: dict) -> str:
         </div>
         <div id="badge-bathy" class="clip callout-wrap" style="top:214px;" data-start="{round(t_b2 + 0.3, 3)}" data-duration="{d_bathy}" data-track-index="1">
           <div id="badge-bathy-inner">
-            <div><span class="callout-big">{copy['bathysphere']}</span></div>
+            <div><span class="callout-big">{html.escape(copy['bathysphere'])}</span></div>
           </div>
         </div>
 
         <!-- Beat 3: CLOSED-LOOP LIFE SUPPORT -->
         <div id="badge-life" class="clip callout-wrap" style="top:214px;" data-start="{round(t_b3 + 0.2, 3)}" data-duration="{d_life}" data-track-index="1">
           <div id="badge-life-inner">
-            <div><span class="callout-big callout-cyan" style="font-size:44px;">{copy['life_top']}</span></div>
-            <div><span class="callout-big callout-cyan" style="font-size:44px;">{copy['life_bot']}</span></div>
+            <div><span class="callout-big callout-cyan" style="font-size:44px;">{html.escape(copy['life_top'])}</span></div>
+            <div><span class="callout-big callout-cyan" style="font-size:44px;">{html.escape(copy['life_bot'])}</span></div>
           </div>
         </div>
 
         <!-- Beat 4: GEOTHERMAL HARVESTING -->
         <div id="badge-geo" class="clip callout-wrap" style="top:214px;" data-start="{round(t_b4 + 0.35, 3)}" data-duration="{d_geo}" data-track-index="1">
           <div id="badge-geo-inner">
-            <div><span class="callout-big callout-orange" style="font-size:44px;">{copy['geo_top']}</span></div>
-            <div><span class="callout-big callout-orange" style="font-size:44px;">{copy['geo_bot']}</span></div>
+            <div><span class="callout-big callout-orange" style="font-size:44px;">{html.escape(copy['geo_top'])}</span></div>
+            <div><span class="callout-big callout-orange" style="font-size:44px;">{html.escape(copy['geo_bot'])}</span></div>
           </div>
         </div>
 
@@ -609,12 +683,12 @@ def make_index_html(lang: str, cues: dict) -> str:
         <div id="phone-popup" class="clip" data-start="{t_b6_twist}" data-duration="{d_phone}" data-track-index="1">
           <div id="phone-popup-inner">
             <div class="phone-top">
-              <span class="phone-pill">{copy['phone_hdr']}</span>
+              <span class="phone-pill">{html.escape(copy['phone_hdr'])}</span>
               <span class="phone-depth">-11,000 M</span>
             </div>
             <div class="phone-body">
-              <div class="phone-msg">{copy['phone_msg']}</div>
-              <div class="phone-sub">{copy['phone_sub']}</div>
+              <div class="phone-msg">{html.escape(copy['phone_msg'])}</div>
+              <div class="phone-sub">{html.escape(copy['phone_sub'])}</div>
             </div>
           </div>
         </div>
@@ -622,7 +696,7 @@ def make_index_html(lang: str, cues: dict) -> str:
         <!-- Beat 6: Comic THUD! burst on Anglerfish Bonk -->
         <div id="bonk-burst" class="clip" data-start="{t_b6_bonk}" data-duration="{d_bonk}" data-track-index="2">
           <div id="bonk-burst-inner">
-            <span class="callout-big callout-red">{copy['bonk']}</span>
+            <span class="callout-big callout-red">{html.escape(copy['bonk'])}</span>
           </div>
         </div>
       </div>
@@ -687,7 +761,7 @@ def make_index_html(lang: str, cues: dict) -> str:
       const canvas = document.getElementById("scene3d");
       const renderer = new THREE.WebGLRenderer({{ canvas, antialias: true, powerPreference: "high-performance" }});
       renderer.setPixelRatio(window.devicePixelRatio || 1);
-      renderer.setSize(720, 1280, false);
+      renderer.setSize({w_px}, {h_px}, false);
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.NeutralToneMapping;
       renderer.toneMappingExposure = 1.06;
@@ -698,17 +772,17 @@ def make_index_html(lang: str, cues: dict) -> str:
       scene.background = new THREE.Color(0x0b1d33);
       scene.fog = new THREE.FogExp2(0x0b1d33, 0.024);
 
-      const camera = new THREE.PerspectiveCamera(42, 720 / 1280, 0.2, 120);
+      const camera = new THREE.PerspectiveCamera(42, {w_px} / {h_px}, 0.2, 120);
 
-      // EffectComposer: Ink outlines + PCFSoftShadowMap -> RenderPass -> UnrealBloomPass -> Linear Grade -> OutputPass (Neutral)
-      const rt = new THREE.WebGLRenderTarget(720, 1280, {{
+      // EffectComposer: Ink outlines + PCFShadowMap -> RenderPass -> UnrealBloomPass -> Linear Grade -> OutputPass (Neutral)
+      const rt = new THREE.WebGLRenderTarget({w_px}, {h_px}, {{
         type: THREE.HalfFloatType,
         samples: renderer.capabilities.isWebGL2 ? 4 : 0,
       }});
       const composer = new EffectComposer(renderer, rt);
       composer.addPass(new RenderPass(scene, camera));
 
-      const bloomPass = new UnrealBloomPass(new THREE.Vector2(720, 1280), 0.34, 0.42, 1.0);
+      const bloomPass = new UnrealBloomPass(new THREE.Vector2({w_px}, {h_px}), 0.34, 0.42, 1.0);
       composer.addPass(bloomPass);
 
       const GradeShader = {{
@@ -1744,29 +1818,49 @@ def make_index_html(lang: str, cues: dict) -> str:
 
       window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
       renderAt(0);
+      window.__sceneReady = true;
+      if (window.__hfPendingSeek !== null) {{
+        const pendingT = window.__hfPendingSeek;
+        window.__hfPendingSeek = null;
+        renderAt(pendingT);
+      }}
     </script>
   </body>
 </html>
 """
 
 
-def build_lang(lang: str) -> None:
+def build_lang(lang: str, scale: float = 1.0, localize_hud: bool = False) -> None:
     COMP_DIR.mkdir(parents=True, exist_ok=True)
     cues, words = load_timing_for_lang(lang)
     groups = build_caption_groups(words, lang, cues["duration"])
 
     (COMP_DIR / "captions.html").write_text(make_captions_html(groups, lang), encoding="utf-8")
-    (HF_DIR / "index.html").write_text(make_index_html(lang, cues), encoding="utf-8")
+    (HF_DIR / "index.html").write_text(
+        make_index_html(lang, cues, scale=scale, localize_hud=localize_hud),
+        encoding="utf-8",
+    )
     (ROOT / f"caption_groups_{lang}.json").write_text(json.dumps(groups, ensure_ascii=False, indent=2), encoding="utf-8")
     (ROOT / f"cues_{lang}.json").write_text(json.dumps(cues, indent=2), encoding="utf-8")
-    print(f"[{lang}] Built HF project: duration={cues['duration']}s, caption_groups={len(groups)}, cues={cues}")
+    print(f"[{lang}] Built HF project: duration={cues['duration']}s, scale={scale}, caption_groups={len(groups)}, cues={cues}")
 
 
 def main():
     parser = argparse.ArgumentParser(description="Build HyperFrames composition for Mariana Bedroom.")
     parser.add_argument("--lang", choices=["en", "hi", "te"], required=True, help="Target language to build into hf/")
+    parser.add_argument(
+        "--scale",
+        type=float,
+        default=1.0,
+        help="Canvas resolution scale (default 1.0 = 720x1280; 1.5 = native 1080x1920)",
+    )
+    parser.add_argument(
+        "--localize-hud",
+        action="store_true",
+        help="Opt-in: localize HUD callout badges to target language script (default keeps English callouts)",
+    )
     args = parser.parse_args()
-    build_lang(args.lang)
+    build_lang(args.lang, scale=args.scale, localize_hud=args.localize_hud)
 
 
 if __name__ == "__main__":

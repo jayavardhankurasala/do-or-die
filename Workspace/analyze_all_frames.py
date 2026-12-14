@@ -194,9 +194,14 @@ def summarize_sync(event_times_ms: list, ref_times_ms: list):
     }
 
 
-def analyze_video(slug: str, refs_metrics: dict):
-    vid_path = REFS_DIR / f"{slug}.mp4"
-    frames_dir = ALL_FRAMES_DIR / slug
+def analyze_video(
+    slug: str,
+    refs_metrics: dict,
+    vid_path: Path | None = None,
+    frames_dir: Path | None = None,
+):
+    vid_path = vid_path or (REFS_DIR / f"{slug}.mp4")
+    frames_dir = frames_dir or (ALL_FRAMES_DIR / slug)
     frame_files = sorted(frames_dir.glob("frame_*.jpg"))
     n_frames = len(frame_files)
     meta, pts_ms = get_video_timing(vid_path, n_frames)
@@ -229,6 +234,7 @@ def analyze_video(slug: str, refs_metrics: dict):
     fg_p98_diff = np.zeros(n_frames, dtype=np.float32)
     badge_diff = np.zeros(n_frames, dtype=np.float32)
     mean_luma = np.zeros(n_frames, dtype=np.float32)
+    ink_fracs = np.zeros(n_frames, dtype=np.float32)
 
     cap_area = np.zeros(n_frames, dtype=np.int32)
     cap_w = np.zeros(n_frames, dtype=np.int32)
@@ -248,6 +254,8 @@ def analyze_video(slug: str, refs_metrics: dict):
 
         y180 = 0.2126 * arr180[:, :, 0] + 0.7152 * arr180[:, :, 1] + 0.0722 * arr180[:, :, 2]
         mean_luma[idx] = float(y180[noncap_mask_180].mean())
+        local_max_y = ndimage.maximum_filter(y180, size=3)
+        ink_fracs[idx] = float(((y180 < 0.22) & ((local_max_y - y180) > 0.14)).mean())
 
         if prev_y180 is not None:
             # 4-tile phase correlation
@@ -556,9 +564,28 @@ def analyze_video(slug: str, refs_metrics: dict):
     zoom_punches = [b for b in motion_bursts if b["kind"] == "zoom_punch"]
     glides = [b for b in motion_bursts if b["kind"] == "camera_glide"]
 
+    valid_caps = cap_area >= 35
+    if np.any(valid_caps):
+        med_y0 = float(np.median(cap_y0[valid_caps]))
+        med_y1 = float(np.median(cap_y1[valid_caps]))
+        cap_band_bot_pct = round(100.0 - 0.5 * (med_y0 + med_y1), 1)
+    else:
+        cap_band_bot_pct = None
+    ink_share_pct = round(float(ink_fracs.mean()) * 100.0, 2) if n_frames > 0 else 0.0
+
     return {
         "file": vid_path.name,
         "meta": meta,
+        "visual_summary": {
+            "caption_band_from_bottom_pct": cap_band_bot_pct,
+            "ink_pixel_share_pct": ink_share_pct,
+        },
+        "audio_summary": {
+            "onset_count": len(onset_ms),
+            "onset_per_s": round(len(onset_ms) / max(0.1, meta["duration_s"]), 2),
+            "strong_sfx_count": len(sfx_ms),
+            "strong_sfx_per_s": round(len(sfx_ms) / max(0.1, meta["duration_s"]), 2),
+        },
         "motion_summary": {
             "hold_frames_pct": round(float(hold_mask.mean()) * 100.0, 1),
             "hold_run_count": len(hold_runs),

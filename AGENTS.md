@@ -31,11 +31,13 @@ Automated, 100%-free, zero-paid-API **"Script-in → Retention-Engineered Trilin
 ---
 
 ## 3. Calibrated Style Rules (Style A & Style B)
-- **Style A (Primary — 3D Cel-Shaded Cutaway):**
-  - Dynamic `35–42°` 3/4 perspective camera choreography (never flat orthographic side-on); continuous glides (`0.15–0.35 %/f`), `7–15 f` blur-free whip-pans, zero static holds `>= 4 f`.
-  - Mandatory `RoundedBoxGeometry` / beveled edges, `EffectComposer` post chain (`ink -> PCFShadowMap + contact shadows -> subtle warm bloom -> NEUTRAL tone map -> grade`, grain OFF). Default `720x1280` canvas (`--scale 1.0`, opt-in `--scale 1.5` native) -> `1080x1920` `30 fps` export.
-  - True sliced 3D front-wall cutaways with thick cross-section rims and `#FFB347` warm interior lighting vs. cold `#6C8496` exterior storm; articulated cel-shaded characters with expressions; slam bounce/squash physics + `8 f` shake + seam bursts + prop continuity.
-  - Captions at **`31.5%` from bottom** (`9 px` `#0b0a0c` stroke + shadow), `1–2` words, `233–267 ms` holds, `1–2 f` bounce settle; visual reveals lead SFX by `0–2 f`.
+- **Style A (Primary — 3D Cel-Shaded Cutaway, `References/video1..4` Lock):**
+  - **Mandatory Reference-Only Rule:** ALL generated videos (manual episodes, `/studio-pipeline`, `/automation`, and Dark Green-Space Studio UI drops via `Workspace/lib/jobs.py` -> `lib/scene_templates.py`) MUST inherit `Workspace/lib/ref_style.py` and pass `validate_composition_against_ref_style()`. Never emit flat slates or generic boxes.
+  - Dynamic `35–42°` 3/4 perspective camera choreography (never flat orthographic side-on); continuous glides (`0.15–0.35 %/f`), `7–15 f` blur-free whip-pans, zero static holds `>= 4 f` (`hold_frames_pct <= 35%`).
+  - Mandatory `RoundedBoxGeometry` / beveled edges, crisp `#0b0a0c` `EdgesGeometry` architectural crease lines + back-face outlines (`>= 1.5%` ink share), painted wood/plaster `CanvasTexture` surfaces, articulated `~5.5` head-height cartoon humans, and floating bold black-stroked callout typography (zero boxy web cards).
+  - `EffectComposer` post chain (`ink -> PCFShadowMap + contact shadows -> subtle warm bloom -> NEUTRAL tone map -> grade`, grain OFF). Default `720x1280` canvas (`--scale 1.0`, opt-in `--scale 1.5` native) -> `1080x1920` `30 fps` export.
+  - True sliced 3D front-wall cutaways with thick cross-section rims and `#FFB347` warm interior lighting vs. exterior environment; slam bounce/squash physics + `8 f` shake + seam bursts + prop continuity.
+  - Captions via `build_caption_groups(..., cadence_mode="reference_tight")` at **`31.5%` from bottom** (`9 px` `#0b0a0c` stroke + shadow), `1–2` lowercase words, `233–267 ms` median holds, `1–2 f` bounce settle; visual reveals lead SFX by `0–2 f`.
   - **Subtle Diegetic Watermark (3D Object Stencil):** Never use a floating 2D corner/screen overlay. Stamp the matching channel handle (`en`: `@cosmos-en`, `hi`: `@gamma-hin`, `te`: `@cosmos-tel`) directly onto the procedural `CanvasTexture` of ONE hero 3D object (container rib, hull plate, or supply crate/desk prop) using a small crisp monospace/industrial stencil matched to the surface tone at **12%–18% opacity**, placed safely inside the central 3/4 view.
 - **Style B (Secondary — 3D Dollhouse Dual-Tone Cutaway):**
   - Minimal ink (`~1.5%`), warm tungsten/wood vs. cool indigo-violet lighting, `11–60 f` vertical elevator cranes, **ALL-CAPS** captions at **`40.3%` from bottom** (`433 ms` median holds).

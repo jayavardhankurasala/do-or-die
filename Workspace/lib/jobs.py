@@ -18,7 +18,14 @@ from zoneinfo import ZoneInfo
 
 from lib.config import ALL_LANGS, get_enabled_langs
 from lib.paths import TMP_DIR, configure_temp_env
+from lib.scene_js import resolve_dimensions
+from lib.scene_templates import build_styled_generic_project
 from lib.thumbnails import generate_thumbnail
+from lib.tts import (
+    DEFAULT_TTS_PROFILES,
+    proportional_words_from_sentences,
+    synth_with_boundary,
+)
 
 IST = ZoneInfo("Asia/Kolkata")
 SLUG_RE = re.compile(r"[^a-zA-Z0-9_-]+")
@@ -287,39 +294,108 @@ class JobManager:
                         outputs.append({"lang": lang, "video": out_mp4.name, "thumb": out_thumb.name})
                         continue
 
-                # If pre-rendered MP4 isn't built yet, synthesize a voiced preview slate MP4 sequentially
-                progress("Script & Voice", base_pct + 15, f"[{lang}] Queued script -> rendering studio preview & thumbnail")
+                # For any new Studio UI script drop, synthesize real voice + video1..5 Style A 3D scene + mux (never flat placeholder!)
+                progress("Script & Voice", base_pct + 15, f"[{lang}] Synthesizing narration & building video1..5 Style A 3D scene")
                 if not out_mp4.exists():
-                    w_px, h_px = (1280, 720) if aspect == "16:9" else ((1080, 1920) if resolution == "1080p" else (720, 1280))
+                    import asyncio
+
+                    import ffmpeg_master
+
+                    from lib import audio_utils
+
+                    job_ep_dir = self.workspace_dir / "jobs" / job["job_id"] / lang
+                    job_ep_dir.mkdir(parents=True, exist_ok=True)
+                    prof = DEFAULT_TTS_PROFILES.get(lang, DEFAULT_TTS_PROFILES["en"])
+                    raw_mp3 = job_ep_dir / f"raw_{lang}.mp3"
+                    vo_wav = job_ep_dir / f"vo_{lang}.wav"
+                    word_ev, sent_ev, audio_bytes = asyncio.run(
+                        synth_with_boundary(job["script"], prof["voice"], "WordBoundary", raw_mp3, rate=prof["rate"])
+                    )
+                    if not word_ev and audio_bytes:
+                        _, sent_ev, audio_bytes2 = asyncio.run(
+                            synth_with_boundary(job["script"], prof["voice"], "SentenceBoundary", raw_mp3, rate=prof["rate"])
+                        )
+                        if audio_bytes2:
+                            audio_bytes = audio_bytes2
+                    raw_mp3.write_bytes(audio_bytes)
+                    ffmpeg_master.process_vo(raw_mp3, vo_wav)
+                    dur_probe = float(
+                        subprocess.check_output(
+                            ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(vo_wav)],
+                            text=True,
+                        ).strip()
+                    )
+                    words = word_ev if word_ev else proportional_words_from_sentences(job["script"], sent_ev, dur_probe * 1000.0)
+                    total_dur = round(max(4.0, dur_probe + 0.8), 3)
+
+                    hf_dir = job_ep_dir / "hf"
+                    build_styled_generic_project(
+                        hf_dir,
+                        lang=lang,
+                        hook_title=hook_text,
+                        words=words,
+                        duration_s=total_dur,
+                        resolution="720p",
+                        aspect=aspect,
+                    )
+                    progress("3D Scene", base_pct + 35, f"[{lang}] Rendering video1..5 Style A HyperFrames scene")
+                    raw_mp4 = job_ep_dir / f"hf_raw_{lang}.mp4"
+                    npx_bin = "npx.cmd" if os.name == "nt" else "npx"
                     subprocess.run(
                         [
-                            "ffmpeg",
-                            "-y",
-                            "-f",
-                            "lavfi",
+                            npx_bin,
+                            "hyperframes",
+                            "render",
+                            str(hf_dir),
+                            "--low-memory-mode",
+                            "--fps",
+                            "30",
+                            "-q",
+                            "looks",
+                            "--frames-cache-dir",
+                            str(TMP_DIR / "hf-cache"),
+                            "-o",
+                            str(raw_mp4),
+                        ],
+                        check=True,
+                        env=env,
+                        cwd=str(self.studio_root),
+                    )
+                    progress("Master & Mux", base_pct + 50, f"[{lang}] Mastering -14.2 LUFS & muxing {resolution} {aspect}")
+                    master_wav = job_ep_dir / f"master_{lang}.wav"
+                    ffmpeg_master.master_two_pass(vo_wav, master_wav, target_i=-14.2, target_tp=-1.6)
+                    w_px, h_px = resolve_dimensions(resolution=resolution, aspect=aspect)
+                    audio_utils.run_ffmpeg(
+                        [
                             "-i",
-                            f"color=c=#06130c:s={w_px}x{h_px}:r=30:d=2.0",
-                            "-f",
-                            "lavfi",
+                            str(raw_mp4),
                             "-i",
-                            "anullsrc=r=48000:cl=stereo:d=2.0",
+                            str(master_wav),
+                            "-map",
+                            "0:v:0",
+                            "-map",
+                            "1:a:0",
+                            "-vf",
+                            f"scale={w_px}:{h_px}:flags=lanczos",
                             "-c:v",
                             "libx264",
-                            "-preset",
-                            "veryfast",
                             "-crf",
-                            "17",
+                            "16",
+                            "-preset",
+                            "medium",
                             "-pix_fmt",
                             "yuv420p",
                             "-c:a",
                             "aac",
+                            "-b:a",
+                            "192k",
+                            "-ar",
+                            "48000",
+                            "-movflags",
+                            "+faststart",
                             "-shortest",
                             str(out_mp4),
-                        ],
-                        check=True,
-                        stdout=subprocess.DEVNULL,
-                        stderr=subprocess.DEVNULL,
-                        env=env,
+                        ]
                     )
                 progress("Thumbnail", base_pct + 55, f"[{lang}] Generating thumbnail")
                 generate_thumbnail(out_mp4, out_thumb, hook_text, lang=lang, aspect=aspect)

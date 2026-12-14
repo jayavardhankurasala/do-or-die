@@ -34,15 +34,31 @@ def test_synthetic_click_track_onset_detection():
 def test_get_video_timing_handles_na_nb_frames(monkeypatch, tmp_path: Path):
     dummy = tmp_path / "clip.mp4"
     dummy.write_bytes(b"mp4")
-    probe_json = json.dumps({
-        "streams": [{"width": 1080, "height": 1920, "r_frame_rate": "30/1", "avg_frame_rate": "30/1", "nb_frames": "N/A"}],
-        "format": {"duration": "2.0"},
-    })
-    calls = [
-        SimpleNamespace(stdout=probe_json, stderr="", returncode=0),
-        SimpleNamespace(stdout="\n".join(f"{i/30:.6f}" for i in range(60)), stderr="", returncode=0),
-    ]
-    monkeypatch.setattr(analyze_all_frames, "run_cmd", lambda cmd: calls.pop(0))
+
+    class _FakeStream:
+        width = 1080
+        height = 1920
+        average_rate = 30
+        base_rate = 30
+        guessed_rate = 30
+        time_base = 1 / 30000
+        duration = 60000
+        frames = 0  # mimics missing nb_frames / "N/A"
+
+    class _FakeContainer:
+        streams = SimpleNamespace(video=[_FakeStream()])
+        duration = None
+
+        def decode(self, st):
+            return [SimpleNamespace(pts=i * 1000, time_base=1 / 30000) for i in range(60)]
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc, tb):
+            return False
+
+    monkeypatch.setattr(analyze_all_frames.av, "open", lambda path: _FakeContainer())
     meta, pts_ms = analyze_all_frames.get_video_timing(dummy, expected_count=60)
     assert meta["nb_frames"] == 60
     assert len(pts_ms) == 60

@@ -1,22 +1,26 @@
 import gc
 import json
 import math
-import os
+import sys
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-TMP_ROOT = Path("E:/doordie/remotion-tmp")
-TMP_ROOT.mkdir(parents=True, exist_ok=True)
-os.environ["TEMP"] = str(TMP_ROOT)
-os.environ["TMP"] = str(TMP_ROOT)
-os.environ["REMOTION_TMP"] = str(TMP_ROOT)
+WORKSPACE_DIR = Path(__file__).resolve().parent
+if str(WORKSPACE_DIR) not in sys.path:
+    sys.path.insert(0, str(WORKSPACE_DIR))
+from lib.paths import REFERENCES_DIR, TMP_DIR, configure_temp_env  # noqa: E402
+from lib.paths import WORKSPACE_DIR as ROOT_DIR  # noqa: E402
 
-REFS_DIR = Path("E:/doordie/References")
+TMP_ROOT = TMP_DIR
+TMP_ROOT.mkdir(parents=True, exist_ok=True)
+configure_temp_env()
+
+REFS_DIR = REFERENCES_DIR
 ALL_FRAMES_DIR = REFS_DIR / "all_frames"
 SHEETS_DIR = REFS_DIR / "all_frames_sheets"
 BURSTS_DIR = REFS_DIR / "all_frames_bursts"
-TELEMETRY_PATH = Path("E:/doordie/Workspace/all_frames_telemetry.json")
+TELEMETRY_PATH = ROOT_DIR / "all_frames_telemetry.json"
 
 # 10x10 sheet config (~1800x3464 per sheet, ~18MB RAM)
 S_COLS, S_ROWS = 10, 10
@@ -146,7 +150,8 @@ def build_4x4_bursts(slug: str, frame_files: list, pts_ms: list, burst_windows: 
 def main():
     telemetry = json.loads(TELEMETRY_PATH.read_text(encoding="utf-8"))
     manifest = {}
-    for slug in ["video1", "video2", "video3", "video4", "video5"]:
+    slugs = sorted(telemetry, key=lambda name: int(name.removeprefix("video")))
+    for slug in slugs:
         frame_files = sorted((ALL_FRAMES_DIR / slug).glob("frame_*.jpg"))
         pts_ms = telemetry[slug]["pts_ms"]
         burst_windows = telemetry[slug]["top_10_burst_windows"]

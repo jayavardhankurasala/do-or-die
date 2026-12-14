@@ -1,0 +1,387 @@
+[
+  {
+    "role": "s1_sheet_scorch",
+    "sound": "foley_shine_match",
+    "t_visual_s": 0.08,
+    "t_peak_s": 0.1133,
+    "gain_db": -10.5
+  },
+  {
+    "role": "s1_surface_thump",
+    "sound": "foley_sub_55hz",
+    "t_visual_s": 0.12,
+    "t_peak_s": 0.1533,
+    "gain_db": -8.5
+  },
+  {
+    "role": "s1_heat_surge",
+    "sound": "sfx_impact_rumble",
+    "t_visual_s": 1.8,
+    "t_peak_s": 1.8333,
+    "gain_db": -11.5
+  },
+  {
+    "role": "s2_whip_pipe",
+    "sound": "sfx_whip_fast",
+    "t_visual_s": 4.025,
+    "t_peak_s": 4.0583,
+    "gain_db": -8.5
+  },
+  {
+    "role": "s2_465_badge",
+    "sound": "sfx_pop_knock",
+    "t_visual_s": 4.105,
+    "t_peak_s": 4.1383,
+    "gain_db": -11.5
+  },
+  {
+    "role": "s2_lead_heat",
+    "sound": "foley_shine_match",
+    "t_visual_s": 5.125,
+    "t_peak_s": 5.1583,
+    "gain_db": -11.5
+  },
+  {
+    "role": "s2_molten_drop_1",
+    "sound": "sfx_drip_drop",
+    "t_visual_s": 6.325,
+    "t_peak_s": 6.3583,
+    "gain_db": -9.5
+  },
+  {
+    "role": "s2_molten_drop_2",
+    "sound": "sfx_drip_bloop",
+    "t_visual_s": 7.425,
+    "t_peak_s": 7.4583,
+    "gain_db": -10.5
+  },
+  {
+    "role": "s2_molten_drop_3",
+    "sound": "sfx_drip_drop",
+    "t_visual_s": 8.325,
+    "t_peak_s": 8.3583,
+    "gain_db": -10.5
+  },
+  {
+    "role": "s3_whip_wide",
+    "sound": "sfx_whip_fast",
+    "t_visual_s": 9.25,
+    "t_peak_s": 9.2833,
+    "gain_db": -8.0
+  },
+  {
+    "role": "s3_pressure_badge",
+    "sound": "sfx_glitch_hit",
+    "t_visual_s": 9.37,
+    "t_peak_s": 9.4033,
+    "gain_db": -10.5
+  },
+  {
+    "role": "s3_pressure_sub",
+    "sound": "foley_sub_55hz",
+    "t_visual_s": 9.85,
+    "t_peak_s": 9.8833,
+    "gain_db": -5.5
+  },
+  {
+    "role": "s3_buckle_groan",
+    "sound": "sfx_impact_deep",
+    "t_visual_s": 9.9,
+    "t_peak_s": 9.9333,
+    "gain_db": -7.0
+  },
+  {
+    "role": "s3_wall_buckle_crack",
+    "sound": "foley_break_rock",
+    "t_visual_s": 11.1,
+    "t_peak_s": 11.1333,
+    "gain_db": -9.5
+  },
+  {
+    "role": "s4_ff_badge",
+    "sound": "sfx_pop_round",
+    "t_visual_s": 12.713,
+    "t_peak_s": 12.7463,
+    "gain_db": -11.5
+  },
+  {
+    "role": "s4_armor_left_slam",
+    "sound": "sfx_metal_crunch",
+    "t_visual_s": 12.963,
+    "t_peak_s": 12.9963,
+    "gain_db": -5.5
+  },
+  {
+    "role": "s4_armor_roof_slam",
+    "sound": "foley_shield_block",
+    "t_visual_s": 13.363,
+    "t_peak_s": 13.3963,
+    "gain_db": -7.5
+  },
+  {
+    "role": "s4_armor_skirt_slam",
+    "sound": "foley_hit_metal",
+    "t_visual_s": 13.763,
+    "t_peak_s": 13.7963,
+    "gain_db": -7.0
+  },
+  {
+    "role": "s4_timer_tick_0",
+    "sound": "sfx_tick_ping",
+    "t_visual_s": 14.8,
+    "t_peak_s": 14.8333,
+    "gain_db": -14.5
+  },
+  {
+    "role": "s4_timer_tick_1",
+    "sound": "sfx_tick_ping",
+    "t_visual_s": 15.45,
+    "t_peak_s": 15.4833,
+    "gain_db": -14.5
+  },
+  {
+    "role": "s4_timer_tick_2",
+    "sound": "sfx_tick_ping",
+    "t_visual_s": 16.1,
+    "t_peak_s": 16.1333,
+    "gain_db": -14.5
+  },
+  {
+    "role": "s4_timer_tick_3",
+    "sound": "sfx_tick_ping",
+    "t_visual_s": 16.75,
+    "t_peak_s": 16.7833,
+    "gain_db": -14.5
+  },
+  {
+    "role": "s4_armor_fracture",
+    "sound": "foley_break_rock",
+    "t_visual_s": 16.3,
+    "t_peak_s": 16.3333,
+    "gain_db": -7.5
+  },
+  {
+    "role": "s4_venera_limit",
+    "sound": "sfx_impact_rumble",
+    "t_visual_s": 17.1,
+    "t_peak_s": 17.1333,
+    "gain_db": -9.5
+  },
+  {
+    "role": "s5_hatch_release",
+    "sound": "foley_latch",
+    "t_visual_s": 19.175,
+    "t_peak_s": 19.2083,
+    "gain_db": -7.5
+  },
+  {
+    "role": "s5_balloon_inflate",
+    "sound": "foley_air_inflate",
+    "t_visual_s": 19.325,
+    "t_peak_s": 19.3583,
+    "gain_db": -7.5
+  },
+  {
+    "role": "s5_ascent_riser",
+    "sound": "sfx_riser_air",
+    "t_visual_s": 19.825,
+    "t_peak_s": 19.8583,
+    "gain_db": -9.0
+  },
+  {
+    "role": "s5_launch_whoosh",
+    "sound": "sfx_whoosh_swell",
+    "t_visual_s": 20.425,
+    "t_peak_s": 20.4583,
+    "gain_db": -7.0
+  },
+  {
+    "role": "s6_cloud_emerge",
+    "sound": "sfx_shimmer_cloud",
+    "t_visual_s": 21.95,
+    "t_peak_s": 21.9833,
+    "gain_db": -13.0
+  },
+  {
+    "role": "s6_55km_badge",
+    "sound": "sfx_pop_airy",
+    "t_visual_s": 22.1,
+    "t_peak_s": 22.1333,
+    "gain_db": -11.5
+  },
+  {
+    "role": "s6_room_temp_chime",
+    "sound": "sfx_ui_soft",
+    "t_visual_s": 25.0,
+    "t_peak_s": 25.0333,
+    "gain_db": -14.5
+  },
+  {
+    "role": "s6_cloud_city_callout",
+    "sound": "sfx_pop_knock",
+    "t_visual_s": 29.325,
+    "t_peak_s": 29.3583,
+    "gain_db": -11.0
+  },
+  {
+    "role": "s6_buoyancy_arrows",
+    "sound": "sfx_ui_step",
+    "t_visual_s": 30.725,
+    "t_peak_s": 30.7583,
+    "gain_db": -14.0
+  },
+  {
+    "role": "s7_window_open",
+    "sound": "foley_door_slide",
+    "t_visual_s": 33.711,
+    "t_peak_s": 33.7443,
+    "gain_db": -9.5
+  },
+  {
+    "role": "s7_acid_drift_1",
+    "sound": "sfx_drip_bubble",
+    "t_visual_s": 34.811,
+    "t_peak_s": 34.8443,
+    "gain_db": -13.5
+  },
+  {
+    "role": "s7_acid_drift_2",
+    "sound": "sfx_drip_drop",
+    "t_visual_s": 35.611,
+    "t_peak_s": 35.6443,
+    "gain_db": -13.0
+  },
+  {
+    "role": "s7_acid_badge",
+    "sound": "sfx_glitch_hit",
+    "t_visual_s": 36.761,
+    "t_peak_s": 36.7943,
+    "gain_db": -10.5
+  },
+  {
+    "role": "s7_plant_shrivel_sizzle",
+    "sound": "foley_shine_match",
+    "t_visual_s": 36.911,
+    "t_peak_s": 36.9443,
+    "gain_db": -8.5
+  },
+  {
+    "role": "s7_window_close_latch",
+    "sound": "foley_latch",
+    "t_visual_s": 39.33,
+    "t_peak_s": 39.3633,
+    "gain_db": -9.5
+  },
+  {
+    "role": "word_rhythm_3",
+    "sound": "sfx_ui_blip",
+    "t_visual_s": 0.8,
+    "t_peak_s": 0.8333,
+    "gain_db": -19.5
+  },
+  {
+    "role": "word_rhythm_8",
+    "sound": "sfx_ui_blip",
+    "t_visual_s": 2.4375,
+    "t_peak_s": 2.4708,
+    "gain_db": -19.5
+  },
+  {
+    "role": "word_rhythm_11",
+    "sound": "sfx_ui_blip",
+    "t_visual_s": 2.95,
+    "t_peak_s": 2.9833,
+    "gain_db": -19.5
+  },
+  {
+    "role": "word_rhythm_14",
+    "sound": "sfx_ui_blip",
+    "t_visual_s": 5.675,
+    "t_peak_s": 5.7083,
+    "gain_db": -19.5
+  },
+  {
+    "role": "word_rhythm_25",
+    "sound": "sfx_tick_soft",
+    "t_visual_s": 10.5125,
+    "t_peak_s": 10.5458,
+    "gain_db": -19.5
+  },
+  {
+    "role": "word_rhythm_28",
+    "sound": "sfx_tick_soft",
+    "t_visual_s": 11.6875,
+    "t_peak_s": 11.7208,
+    "gain_db": -19.5
+  },
+  {
+    "role": "word_rhythm_42",
+    "sound": "sfx_tick_soft",
+    "t_visual_s": 17.575,
+    "t_peak_s": 17.6083,
+    "gain_db": -19.5
+  },
+  {
+    "role": "word_rhythm_44",
+    "sound": "sfx_tick_soft",
+    "t_visual_s": 18.1875,
+    "t_peak_s": 18.2208,
+    "gain_db": -19.5
+  },
+  {
+    "role": "word_rhythm_52",
+    "sound": "sfx_tick_soft",
+    "t_visual_s": 20.9125,
+    "t_peak_s": 20.9458,
+    "gain_db": -19.5
+  },
+  {
+    "role": "word_rhythm_56",
+    "sound": "sfx_tick_soft",
+    "t_visual_s": 22.725,
+    "t_peak_s": 22.7583,
+    "gain_db": -19.5
+  },
+  {
+    "role": "word_rhythm_57",
+    "sound": "sfx_tick_soft",
+    "t_visual_s": 23.225,
+    "t_peak_s": 23.2583,
+    "gain_db": -19.5
+  },
+  {
+    "role": "word_rhythm_58",
+    "sound": "sfx_tick_soft",
+    "t_visual_s": 24.0125,
+    "t_peak_s": 24.0458,
+    "gain_db": -19.5
+  },
+  {
+    "role": "word_rhythm_60",
+    "sound": "sfx_tick_soft",
+    "t_visual_s": 24.575,
+    "t_peak_s": 24.6083,
+    "gain_db": -19.5
+  },
+  {
+    "role": "word_rhythm_61",
+    "sound": "sfx_tick_soft",
+    "t_visual_s": 25.625,
+    "t_peak_s": 25.6583,
+    "gain_db": -19.5
+  },
+  {
+    "role": "word_rhythm_65",
+    "sound": "sfx_tick_soft",
+    "t_visual_s": 26.8,
+    "t_peak_s": 26.8333,
+    "gain_db": -19.5
+  },
+  {
+    "role": "word_rhythm_67",
+    "sound": "sfx_tick_soft",
+    "t_visual_s": 27.8875,
+    "t_peak_s": 27.9208,
+    "gain_db": -19.5
+  }
+]

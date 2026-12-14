@@ -1828,7 +1828,11 @@ def build_lang(
     cues, words = load_timing_for_lang(lang)
     groups = build_caption_groups(words, lang, cues["duration"])
 
-    (COMP_DIR / "captions.html").write_text(make_captions_html(groups, lang, aspect=aspect), encoding="utf-8")
+    (COMP_DIR / "captions.html").write_text(
+        make_captions_html(groups, lang, aspect=aspect),
+        encoding="utf-8",
+        newline="\n",
+    )
     (HF_DIR / "index.html").write_text(
         make_index_html(
             lang,
@@ -1839,6 +1843,7 @@ def build_lang(
             aspect=aspect,
         ),
         encoding="utf-8",
+        newline="\n",
     )
     (ROOT / f"caption_groups_{lang}.json").write_text(json.dumps(groups, ensure_ascii=False, indent=2), encoding="utf-8")
     (ROOT / f"cues_{lang}.json").write_text(json.dumps(cues, indent=2), encoding="utf-8")

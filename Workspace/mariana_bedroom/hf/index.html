@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="te">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=720, height=1280" />
@@ -242,7 +242,7 @@
       id="root"
       data-composition-id="main"
       data-start="0"
-      data-duration="48.733"
+      data-duration="58.864"
       data-fps="30"
       data-width="720"
       data-height="1280"
@@ -251,7 +251,7 @@
 
       <div id="hud-layer">
         <!-- Beat 1: Depth Badge (0.15s -> crush) -->
-        <div id="badge-depth" class="clip depth-badge" data-start="0.15" data-duration="3.564" data-track-index="1">
+        <div id="badge-depth" class="clip depth-badge" data-start="0.15" data-duration="5.043" data-track-index="1">
           <div id="badge-depth-inner">
             <div class="depth-tag">MARIANA TRENCH</div>
             <div class="depth-val">11,000M</div>
@@ -259,12 +259,12 @@
         </div>
 
         <!-- Beat 1: Red ! Alert on Crush -->
-        <div id="alert-bang" class="clip" data-start="3.714" data-duration="4.154" data-track-index="2">
+        <div id="alert-bang" class="clip" data-start="5.193" data-duration="2.389" data-track-index="2">
           <span id="alert-bang-inner" style="display:inline-block;">!</span>
         </div>
 
         <!-- Beat 1: 16,000 PSI PiP Diagram Card -->
-        <div id="pip-psi" class="clip" data-start="7.988" data-duration="1.84" data-track-index="1">
+        <div id="pip-psi" class="clip" data-start="7.702" data-duration="3.061" data-track-index="1">
           <svg width="210" height="118" viewBox="0 0 210 118" xmlns="http://www.w3.org/2000/svg">
             <rect x="52" y="26" width="106" height="66" rx="6" fill="#e2a878" stroke="#0b0a0c" stroke-width="5"/>
             <line x1="52" y1="50" x2="158" y2="50" stroke="#0b0a0c" stroke-width="3"/>
@@ -277,17 +277,17 @@
         </div>
 
         <!-- Beat 2: >> Montage Pill + BATHYSPHERE Header -->
-        <div id="badge-ff1" class="clip speed-pill" data-start="9.928" data-duration="2.845" data-track-index="2" data-layout-allow-safe-zone>
+        <div id="badge-ff1" class="clip speed-pill" data-start="10.863" data-duration="3.463" data-track-index="2" data-layout-allow-safe-zone>
           <span id="badge-ff1-inner">&gt;&gt;</span>
         </div>
-        <div id="badge-bathy" class="clip callout-wrap" style="top:214px;" data-start="10.228" data-duration="5.722" data-track-index="1">
+        <div id="badge-bathy" class="clip callout-wrap" style="top:214px;" data-start="11.163" data-duration="7.096" data-track-index="1">
           <div id="badge-bathy-inner">
             <div><span class="callout-big">BATHYSPHERE</span></div>
           </div>
         </div>
 
         <!-- Beat 3: CLOSED-LOOP LIFE SUPPORT -->
-        <div id="badge-life" class="clip callout-wrap" style="top:214px;" data-start="16.45" data-duration="8.834" data-track-index="1">
+        <div id="badge-life" class="clip callout-wrap" style="top:214px;" data-start="18.759" data-duration="11.175" data-track-index="1">
           <div id="badge-life-inner">
             <div><span class="callout-big callout-cyan" style="font-size:44px;">CLOSED-LOOP</span></div>
             <div><span class="callout-big callout-cyan" style="font-size:44px;">LIFE SUPPORT</span></div>
@@ -295,7 +295,7 @@
         </div>
 
         <!-- Beat 4: GEOTHERMAL HARVESTING -->
-        <div id="badge-geo" class="clip callout-wrap" style="top:214px;" data-start="26.034" data-duration="12.647" data-track-index="1">
+        <div id="badge-geo" class="clip callout-wrap" style="top:214px;" data-start="30.684" data-duration="15.194" data-track-index="1">
           <div id="badge-geo-inner">
             <div><span class="callout-big callout-orange" style="font-size:44px;">GEOTHERMAL</span></div>
             <div><span class="callout-big callout-orange" style="font-size:44px;">HARVESTING</span></div>
@@ -303,7 +303,7 @@
         </div>
 
         <!-- Beat 6: Phone HUD Popup (ORDER CANCELLED: TOO DEEP) -->
-        <div id="phone-popup" class="clip" data-start="43.131" data-duration="5.452" data-track-index="1">
+        <div id="phone-popup" class="clip" data-start="53.583" data-duration="5.131" data-track-index="1">
           <div id="phone-popup-inner">
             <div class="phone-top">
               <span class="phone-pill">DEEP EATS</span>
@@ -317,7 +317,7 @@
         </div>
 
         <!-- Beat 6: Comic THUD! burst on Anglerfish Bonk -->
-        <div id="bonk-burst" class="clip" data-start="48.133" data-duration="0.56" data-track-index="2">
+        <div id="bonk-burst" class="clip" data-start="58.264" data-duration="0.56" data-track-index="2">
           <div id="bonk-burst-inner">
             <span class="callout-big callout-red">THUD!</span>
           </div>
@@ -330,7 +330,7 @@
         data-composition-id="captions"
         data-composition-src="compositions/captions.html"
         data-start="0"
-        data-duration="48.733"
+        data-duration="58.864"
         data-track-index="3"
         data-track-kind="captions"
         data-width="720"
@@ -348,22 +348,22 @@
         tl.to(inner, { scale: 0.72, opacity: 0, duration: 0.10, ease: "power2.in" }, Math.max(t0 + 0.2, t1 - 0.10));
       }
 
-      popBadge("#badge-depth", 0.15, 3.564);
-      popBadge("#alert-bang", 3.714, 4.154);
-      tl.fromTo("#pip-psi", { scale: 0.12, opacity: 0 }, { scale: 1.0, opacity: 1, duration: 0.133, ease: "power2.out" }, 7.988);
-      tl.to("#pip-psi", { scale: 0.12, opacity: 0, duration: 0.10, ease: "power2.in" }, 9.728);
+      popBadge("#badge-depth", 0.15, 5.043);
+      popBadge("#alert-bang", 5.193, 2.389);
+      tl.fromTo("#pip-psi", { scale: 0.12, opacity: 0 }, { scale: 1.0, opacity: 1, duration: 0.133, ease: "power2.out" }, 7.702);
+      tl.to("#pip-psi", { scale: 0.12, opacity: 0, duration: 0.10, ease: "power2.in" }, 10.663);
 
-      tl.fromTo("#badge-ff1-inner", { opacity: 0 }, { opacity: 1, duration: 0.05 }, 9.928);
-      tl.to("#badge-ff1-inner", { opacity: 0, duration: 0.06 }, 12.713);
+      tl.fromTo("#badge-ff1-inner", { opacity: 0 }, { opacity: 1, duration: 0.05 }, 10.863);
+      tl.to("#badge-ff1-inner", { opacity: 0, duration: 0.06 }, 14.266);
 
-      popBadge("#badge-bathy", 10.228, 5.722);
-      popBadge("#badge-life", 16.45, 8.834);
-      popBadge("#badge-geo", 26.034, 12.647);
+      popBadge("#badge-bathy", 11.163, 7.096);
+      popBadge("#badge-life", 18.759, 11.175);
+      popBadge("#badge-geo", 30.684, 15.194);
 
-      tl.fromTo("#phone-popup-inner", { y: -24, scale: 0.72, opacity: 0 }, { y: 0, scale: 1.04, opacity: 1, duration: 0.14, ease: "power2.out" }, 43.131);
-      tl.to("#phone-popup-inner", { scale: 1.0, duration: 0.07, ease: "power2.inOut" }, 43.271);
+      tl.fromTo("#phone-popup-inner", { y: -24, scale: 0.72, opacity: 0 }, { y: 0, scale: 1.04, opacity: 1, duration: 0.14, ease: "power2.out" }, 53.583);
+      tl.to("#phone-popup-inner", { scale: 1.0, duration: 0.07, ease: "power2.inOut" }, 53.723);
 
-      popBadge("#bonk-burst", 48.133, 0.56);
+      popBadge("#bonk-burst", 58.264, 0.56);
 
       window.__timelines["main"] = tl;
       tl.seek(0);
@@ -378,8 +378,8 @@
       import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
       import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
-      const CUES = {"duration": 48.733, "beat1_drop": 0.095, "beat1_crush": 3.714, "beat1_psi": 7.988, "beat2_sphere": 9.928, "beat3_life": 16.25, "beat4_geo": 25.684, "beat4_power": 32.833, "beat5_cozy": 39.131, "beat6_quiet": 42.272, "beat6_twist": 43.131, "beat6_bonk": 48.133, "beat3_bolt": 19.833, "beat4_power_end": 34.988};
-      const CHANNEL_HANDLE = "@cosmos-en";
+      const CUES = {"duration": 58.864, "beat1_drop": 0.098, "beat1_crush": 5.193, "beat1_psi": 7.702, "beat2_sphere": 10.863, "beat3_life": 18.559, "beat4_geo": 30.334, "beat4_power": 40.905, "beat5_cozy": 46.328, "beat6_quiet": 50.868, "beat6_twist": 53.583, "beat6_bonk": 58.264, "beat3_bolt": 23.655, "beat4_power_end": 41.738};
+      const CHANNEL_HANDLE = "@cosmos-tel";
 
       const canvas = document.getElementById("scene3d");
       const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });

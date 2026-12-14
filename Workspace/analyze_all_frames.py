@@ -1,11 +1,11 @@
+import argparse
 import gc
 import json
-import subprocess
 import sys
 from pathlib import Path
 
+import av
 import numpy as np
-import soundfile as sf
 from PIL import Image
 from scipy import ndimage
 
@@ -35,49 +35,36 @@ TILES = [
 ]
 
 
-def run_cmd(cmd):
-    return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
-
-
 def get_video_timing(video_path: Path, expected_count: int):
-    # Probe stream fps & duration
-    p_res = run_cmd([
-        "ffprobe", "-v", "error", "-select_streams", "v:0",
-        "-show_entries", "stream=width,height,r_frame_rate,avg_frame_rate,nb_frames",
-        "-show_entries", "format=duration", "-of", "json", str(video_path)
-    ])
-    pdata = json.loads(p_res.stdout)
-    st = pdata["streams"][0]
-    dur = float(pdata["format"]["duration"])
-    num, den = st["avg_frame_rate"].split("/")
-    avg_fps = float(num) / float(den)
-    r_num, r_den = st["r_frame_rate"].split("/")
-    r_fps = float(r_num) / float(r_den)
+    with av.open(str(video_path)) as container:
+        if not container.streams.video:
+            raise ValueError(f"No video stream found in {video_path}")
+        st = container.streams.video[0]
+        avg_fps = float(st.average_rate or st.base_rate or 30)
+        r_fps = float(st.base_rate or st.guessed_rate or st.average_rate or 30)
+        width, height = int(st.width), int(st.height)
+        pts_ms = [
+            round(float(frame.pts * frame.time_base) * 1000.0, 2)
+            for frame in container.decode(st)
+            if frame.pts is not None
+        ]
+        if container.duration is not None:
+            dur = float(container.duration / av.time_base)
+        elif st.duration is not None:
+            dur = float(st.duration * st.time_base)
+        else:
+            dur = (pts_ms[-1] / 1000.0 + 1.0 / avg_fps) if pts_ms else 0.0
+        nb_frames = int(st.frames or len(pts_ms) or expected_count)
 
-    # Probe exact per-frame pts_time
-    pts_res = run_cmd([
-        "ffprobe", "-v", "error", "-select_streams", "v:0",
-        "-show_entries", "frame=pts_time", "-of", "csv=p=0", str(video_path)
-    ])
-    pts_ms = []
-    for line in pts_res.stdout.splitlines():
-        line = line.strip()
-        if line:
-            try:
-                pts_ms.append(round(float(line) * 1000.0, 2))
-            except ValueError:
-                pass
     if len(pts_ms) < expected_count:
         dt_ms = 1000.0 / avg_fps
         pts_ms = [round(i * dt_ms, 2) for i in range(expected_count)]
     else:
         pts_ms = pts_ms[:expected_count]
 
-    raw_nb = str(st.get("nb_frames", "")).strip()
-    nb_frames = int(raw_nb) if raw_nb.isdigit() else int(expected_count)
     return {
-        "width": int(st["width"]),
-        "height": int(st["height"]),
+        "width": width,
+        "height": height,
         "r_fps": round(r_fps, 3),
         "avg_fps": round(avg_fps, 3),
         "frame_dt_ms": round(1000.0 / avg_fps, 2),
@@ -133,27 +120,17 @@ def phase_corr_shift(tile_a: np.ndarray, tile_b: np.ndarray):
 
 
 def extract_audio_onsets(video_path: Path, slug: str):
-    wav_path = TMP_ROOT / f"{slug}_full_onset.wav"
-    subprocess.run(
-        [
-            "ffmpeg",
-            "-hide_banner",
-            "-y",
-            "-i",
-            str(video_path),
-            "-vn",
-            "-ac",
-            "1",
-            "-ar",
-            "48000",
-            str(wav_path),
-        ],
-        check=False,
-        capture_output=True,
-    )
-    y, sr = sf.read(str(wav_path), dtype="float32")
-    wav_path.unlink(missing_ok=True)
-    return detect_audio_onsets(y, sr=sr)
+    chunks = []
+    with av.open(str(video_path)) as container:
+        if not container.streams.audio:
+            return [], []
+        resampler = av.AudioResampler(format="fltp", layout="mono", rate=48000)
+        for frame in container.decode(audio=0):
+            chunks.extend(out.to_ndarray().reshape(-1) for out in resampler.resample(frame))
+        chunks.extend(out.to_ndarray().reshape(-1) for out in resampler.resample(None))
+    if not chunks:
+        return [], []
+    return detect_audio_onsets(np.concatenate(chunks).astype(np.float32, copy=False), sr=48000)
 
 
 def group_runs(mask: np.ndarray, min_len: int = 1):
@@ -642,9 +619,28 @@ def analyze_video(
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Analyze all native frames in the reference corpus.")
+    parser.add_argument("--refresh", action="store_true", help="Recompute videos already present in telemetry.")
+    args = parser.parse_args()
     refs_metrics = json.loads(REFS_METRICS_PATH.read_text(encoding="utf-8")) if REFS_METRICS_PATH.exists() else {}
-    telemetry = {}
-    for slug in ["video1", "video2", "video3", "video4", "video5"]:
+    telemetry = json.loads(OUT_TELEMETRY_PATH.read_text(encoding="utf-8")) if OUT_TELEMETRY_PATH.exists() else {}
+    videos = sorted(
+        (path for path in REFS_DIR.glob("video*.mp4") if path.stem.removeprefix("video").isdigit()),
+        key=lambda path: int(path.stem.removeprefix("video")),
+    )
+    if not videos:
+        raise FileNotFoundError(f"No References/video*.mp4 files found in {REFS_DIR}")
+    missing = [video.stem for video in videos if not list((ALL_FRAMES_DIR / video.stem).glob("frame_*.jpg"))]
+    if missing:
+        raise FileNotFoundError(
+            "Native frames missing for: " + ", ".join(missing)
+            + ". Run `python Workspace/extract_native_reference_frames.py` first."
+        )
+    for video in videos:
+        slug = video.stem
+        if slug in telemetry and not args.refresh:
+            print(f"=== Keeping existing telemetry for {slug} (use --refresh to recompute) ===", flush=True)
+            continue
         print(f"=== Analyzing all native frames for {slug} ===", flush=True)
         res = analyze_video(slug, refs_metrics)
         telemetry[slug] = res

@@ -1,0 +1,70 @@
+{
+  "en": {
+    "vo_duration_s": 38.73,
+    "recommended_total_duration_s": 39.98,
+    "stop_down_start_s": 33.064,
+    "stop_down_duration_s": 0.36,
+    "shots": [
+      {
+        "shot": 1,
+        "name": "surface_cook",
+        "start_s": 0.0,
+        "end_s": 4.025
+      },
+      {
+        "shot": 2,
+        "name": "lead_melt",
+        "start_s": 4.025,
+        "end_s": 9.25
+      },
+      {
+        "shot": 3,
+        "name": "pressure_buckle",
+        "start_s": 9.25,
+        "end_s": 12.713
+      },
+      {
+        "shot": 4,
+        "name": "armor_and_timer",
+        "start_s": 12.713,
+        "end_s": 19.175,
+        "timer_s": 14.5
+      },
+      {
+        "shot": 5,
+        "name": "balloon_ascent",
+        "start_s": 19.175,
+        "end_s": 21.8
+      },
+      {
+        "shot": 6,
+        "name": "cloud_city_cutaway",
+        "start_s": 21.8,
+        "end_s": 33.074,
+        "balloon_call_s": 29.325
+      },
+      {
+        "shot": 7,
+        "name": "acid_window_loop",
+        "start_s": 33.074,
+        "end_s": 39.98,
+        "speech_start_s": 33.611,
+        "acid_reveal_s": 36.761
+      }
+    ],
+    "audio_windows": {
+      "interior_muffle_900hz": [
+        [
+          9.5,
+          33.811
+        ]
+      ],
+      "stop_downs": [
+        [
+          33.064,
+          0.36
+        ]
+      ]
+    }
+  }
+}

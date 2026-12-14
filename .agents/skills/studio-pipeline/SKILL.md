@@ -86,9 +86,10 @@ Adapt every hook, escalation turn (*"If you X -> But problem -> So you upgrade -
 
 ---
 
-## 4. Calibrated Style Presets Reference
-- **Style A (3D Cel-Shaded Cutaway, Primary):** Lower-middle `31.5%` bottom captions, bold white sans/Indic ExtraBold with `9 px #0b0a0c` stroke + drop shadow, `233–267 ms` holds, `1–2 f` bounce settle, `7–15 f` whip-pans, `>>`/`<<` montage badges, golden-amber component highlight, true sliced cutaway reveal.
-- **Style B (3D Dollhouse Dual-Tone Cutaway, Secondary):** `40.3%` bottom ALL-CAPS captions, `433 ms` median holds, `11–60 f` vertical elevator cranes, warm tungsten vs cool indigo-blue contrast.
+## 4. Calibrated Style Presets Reference (`video1..5` Only Lock)
+- **Strict Enforcement:** ALL generated videos (episodes, `/automation`, and Dark Green-Space Studio UI jobs via `Workspace/lib/jobs.py` + `lib/scene_templates.py`) MUST use `Workspace/lib/ref_style.py` (`celMat`, `makeStyledMesh` with `EdgesGeometry` crease lines + `#0b0a0c` back-face outlines, `makePlasterWallTex`, `makeWoodPlankTex`, `makeToonHuman`, continuous camera glides keeping `hold_frames_pct <= 35%`) and pass `validate_composition_against_ref_style()`. Never render flat slates or generic un-outlined cubes.
+- **Style A (3D Cel-Shaded Cutaway, Primary `video1..4`):** Lower-middle `31.5%` bottom captions (`build_caption_groups(..., cadence_mode="reference_tight")`), lowercase bold white sans/Indic ExtraBold with `9 px #0b0a0c` stroke + drop shadow, `233–267 ms` holds, `1–2 f` bounce settle, `7–15 f` whip-pans, `>>`/`<<` montage badges, floating yellow/cyan black-stroked display callouts (no bulky dark boxes), golden-amber highlight wash, true sliced cutaway reveal.
+- **Style B (3D Dollhouse Dual-Tone Cutaway, Secondary `video5`):** `40.3%` bottom ALL-CAPS captions, `433 ms` median holds, `11–60 f` vertical elevator cranes, warm tungsten vs cool indigo-blue contrast.
 
 ---
 

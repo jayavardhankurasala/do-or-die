@@ -1,0 +1,23 @@
+{
+  "en": {
+    "mix_wav": "E:\\doordie\\Workspace\\venus_bedroom\\audio\\mix_en.wav",
+    "duration_s": 39.98,
+    "hits": 55,
+    "file": "E:\\doordie\\Workspace\\venus_bedroom\\audio\\mix_en.wav",
+    "integrated_lufs": -14.2,
+    "true_peak_dbtp": -1.6,
+    "lra_lu": 2.5,
+    "loudnorm": {
+      "input_i": "-20.02",
+      "input_tp": "-3.98",
+      "input_lra": "3.10",
+      "input_thresh": "-30.51",
+      "output_i": "-14.24",
+      "output_tp": "-1.60",
+      "output_lra": "2.10",
+      "output_thresh": "-24.63",
+      "normalization_type": "dynamic",
+      "target_offset": "0.04"
+    }
+  }
+}

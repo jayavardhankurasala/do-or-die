@@ -1,0 +1,1230 @@
+returncode=1
+F401 [*] `re` imported but unused
+ --> Workspace\analyze_all_frames.py:4:8
+  |
+2 | import json
+3 | import os
+4 | import re
+  |        ^^
+5 | import subprocess
+6 | from pathlib import Path
+  |
+help: Remove unused import: `re`
+  |
+3 | import os
+  - import re
+4 | import subprocess
+  |
+
+PLW1510 `subprocess.run` without explicit `check` argument
+  --> Workspace\analyze_all_frames.py:38:12
+   |
+37 | def run_cmd(cmd):
+38 |     return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+   |            ^^^^^^^^^^^^^^
+help: Add explicit `check=False`
+   |
+37 | def run_cmd(cmd):
+   -     return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+38 +     return subprocess.run(cmd, check=False, capture_output=True, text=True, encoding="utf-8", errors="replace")
+39 |
+   |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically
+
+PLW1510 `subprocess.run` without explicit `check` argument
+   --> Workspace\analyze_all_frames.py:134:5
+    |
+132 | def extract_audio_onsets(video_path: Path, slug: str):
+133 |     wav_path = TMP_ROOT / f"{slug}_full_onset.wav"
+134 |     subprocess.run([
+    |     ^^^^^^^^^^^^^^
+135 |         "ffmpeg", "-hide_banner", "-y", "-i", str(video_path),
+136 |         "-vn", "-ac", "1", "-ar", "48000", str(wav_path)
+    |
+help: Add explicit `check=False`
+    |
+136 |         "-vn", "-ac", "1", "-ar", "48000", str(wav_path)
+    -     ], capture_output=True)
+137 +     ], check=False, capture_output=True)
+138 |     y, sr = sf.read(str(wav_path), dtype="float32")
+    |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically
+
+F841 Local variable `mu` is assigned to but never used
+   --> Workspace\analyze_all_frames.py:271:21
+    |
+270 |             # Estimate zoom from top_left vs top_right & top vs bottom divergence
+271 |             tl, tr, mu, bt = tile_shifts["top_left"], tile_shifts["top_right"], tile_shifts["mid_upper"], tile_shifts["bot_strip"]
+    |                     ^^
+272 |             z_samples = []
+273 |             if tl[2] > 0.05 and tr[2] > 0.05:
+    |
+help: Remove assignment to unused variable `mu`
+    |
+270 |             # Estimate zoom from top_left vs top_right & top vs bottom divergence
+    -             tl, tr, mu, bt = tile_shifts["top_left"], tile_shifts["top_right"], tile_shifts["mid_upper"], tile_shifts["bot_strip"]
+271 +             tl, tr, _mu, bt = tile_shifts["top_left"], tile_shifts["top_right"], tile_shifts["mid_upper"], tile_shifts["bot_strip"]
+272 |             z_samples = []
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM102 Use a single `if` statement instead of nested `if` statements
+   --> Workspace\analyze_all_frames.py:418:9
+    |
+416 |           appeared = (cap_area[i] >= 35) and (cap_area[i - 1] < 35)
+417 |           swapped = (cap_area[i] >= 35) and (cap_iou[i] < 0.60)
+418 | /         if appeared or swapped:
+419 | |             if not caption_events or (i - caption_events[-1]["_idx"]) >= min_gap_f:
+    | |___________________________________________________________________________________^
+420 |                   caption_events.append({"_idx": i, "frame": int(i + 1), "timestamp_ms": pts_ms[i]})
+    |
+help: Combine `if` statements using `and`
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> Workspace\colab_t4_gpu_worker.ipynb:cell 5:3:1
+  |
+1 | # Cell 4: Render Headless Blender 3D Pass & Download to E:\doordie\Workspace\<slug>\render_3d\
+2 | !/opt/blender/blender -b -P /content/blender_build.py -a
+3 | from google.colab import files
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4 | files.download('/content/render_3d.mp4')
+  |
+help: Organize imports
+ ::: cell 5
+  |
+3 | from google.colab import files
+4 +
+5 | files.download('/content/render_3d.mp4')
+  |
+
+PLW1510 `subprocess.run` without explicit `check` argument
+  --> Workspace\extract_all_refs.py:39:12
+   |
+38 | def run_cmd(cmd):
+39 |     return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+   |            ^^^^^^^^^^^^^^
+help: Add explicit `check=False`
+   |
+38 | def run_cmd(cmd):
+   -     return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+39 +     return subprocess.run(cmd, check=False, capture_output=True, text=True, encoding="utf-8", errors="replace")
+40 |
+   |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically
+
+F841 Local variable `total_px` is assigned to but never used
+   --> Workspace\extract_all_refs.py:156:5
+    |
+155 |     selected = []
+156 |     total_px = float(len(filt))
+    |     ^^^^^^^^
+157 |     for code in uniq[order]:
+158 |         r_bin = (code >> 8) & 15
+    |
+help: Remove assignment to unused variable `total_px`
+    |
+155 |     selected = []
+    -     total_px = float(len(filt))
+156 +     float(len(filt))
+157 |     for code in uniq[order]:
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+F841 Local variable `r_bin` is assigned to but never used
+   --> Workspace\extract_all_refs.py:158:9
+    |
+156 |     total_px = float(len(filt))
+157 |     for code in uniq[order]:
+158 |         r_bin = (code >> 8) & 15
+    |         ^^^^^
+159 |         g_bin = (code >> 4) & 15
+160 |         b_bin = code & 15
+    |
+help: Remove assignment to unused variable `r_bin`
+    |
+157 |     for code in uniq[order]:
+    -         r_bin = (code >> 8) & 15
+158 +         (code >> 8) & 15
+159 |         g_bin = (code >> 4) & 15
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+F841 Local variable `g_bin` is assigned to but never used
+   --> Workspace\extract_all_refs.py:159:9
+    |
+157 |     for code in uniq[order]:
+158 |         r_bin = (code >> 8) & 15
+159 |         g_bin = (code >> 4) & 15
+    |         ^^^^^
+160 |         b_bin = code & 15
+161 |         mask = codes == code
+    |
+help: Remove assignment to unused variable `g_bin`
+    |
+158 |         r_bin = (code >> 8) & 15
+    -         g_bin = (code >> 4) & 15
+159 +         (code >> 4) & 15
+160 |         b_bin = code & 15
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+F841 Local variable `b_bin` is assigned to but never used
+   --> Workspace\extract_all_refs.py:160:9
+    |
+158 |         r_bin = (code >> 8) & 15
+159 |         g_bin = (code >> 4) & 15
+160 |         b_bin = code & 15
+    |         ^^^^^
+161 |         mask = codes == code
+162 |         mean_rgb = filt[mask].mean(axis=0)
+    |
+help: Remove assignment to unused variable `b_bin`
+    |
+159 |         g_bin = (code >> 4) & 15
+    -         b_bin = code & 15
+160 +         code & 15
+161 |         mask = codes == code
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+F841 Local variable `cnt` is assigned to but never used
+   --> Workspace\extract_all_refs.py:166:9
+    |
+164 |         if any(np.linalg.norm(mean_rgb - np.array(s["rgb"])) < 38.0 for s in selected):
+165 |             continue
+166 |         cnt = int(counts[uniq == code][0])
+    |         ^^^
+167 |         # Count nearby pixels within radius 26 for better area share estimate
+168 |         dists = np.linalg.norm(filt[::4].astype(np.float32) - mean_rgb, axis=1)
+    |
+help: Remove assignment to unused variable `cnt`
+    |
+165 |             continue
+    -         cnt = int(counts[uniq == code][0])
+166 +         int(counts[uniq == code][0])
+167 |         # Count nearby pixels within radius 26 for better area share estimate
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF046 Value being cast to `int` is already an integer
+   --> Workspace\extract_all_refs.py:170:20
+    |
+168 |         dists = np.linalg.norm(filt[::4].astype(np.float32) - mean_rgb, axis=1)
+169 |         share = float((dists < 34.0).mean())
+170 |         rgb_int = [int(round(x)) for x in mean_rgb]
+    |                    ^^^^^^^^^^^^^
+171 |         selected.append({
+172 |             "hex": "#{:02x}{:02x}{:02x}".format(*rgb_int),
+    |
+help: Remove unnecessary `int` call
+    |
+169 |         share = float((dists < 34.0).mean())
+    -         rgb_int = [int(round(x)) for x in mean_rgb]
+170 +         rgb_int = [round(x) for x in mean_rgb]
+171 |         selected.append({
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF046 [*] Value being cast to `int` is already an integer
+   --> Workspace\extract_all_refs.py:318:23
+    |
+316 |         sfx_thr = float(np.percentile(excess, 85) + 2.0 * np.std(excess))
+317 |         sfx_peaks, _ = signal.find_peaks(excess, height=sfx_thr, distance=35)
+318 |         onset_count = int(len(peaks))
+    |                       ^^^^^^^^^^^^^^^
+319 |         onset_per_sec = round(onset_count / max(0.1, duration_s), 2)
+320 |         strong_sfx_count = int(len(sfx_peaks))
+    |
+help: Remove unnecessary `int` call
+    |
+317 |         sfx_peaks, _ = signal.find_peaks(excess, height=sfx_thr, distance=35)
+    -         onset_count = int(len(peaks))
+318 +         onset_count = len(peaks)
+319 |         onset_per_sec = round(onset_count / max(0.1, duration_s), 2)
+    |
+
+RUF046 [*] Value being cast to `int` is already an integer
+   --> Workspace\extract_all_refs.py:320:28
+    |
+318 |         onset_count = int(len(peaks))
+319 |         onset_per_sec = round(onset_count / max(0.1, duration_s), 2)
+320 |         strong_sfx_count = int(len(sfx_peaks))
+    |                            ^^^^^^^^^^^^^^^^^^^
+321 |         strong_sfx_per_sec = round(strong_sfx_count / max(0.1, duration_s), 2)
+322 |     else:
+    |
+help: Remove unnecessary `int` call
+    |
+319 |         onset_per_sec = round(onset_count / max(0.1, duration_s), 2)
+    -         strong_sfx_count = int(len(sfx_peaks))
+320 +         strong_sfx_count = len(sfx_peaks)
+321 |         strong_sfx_per_sec = round(strong_sfx_count / max(0.1, duration_s), 2)
+    |
+
+RUF046 Value being cast to `int` is already an integer
+   --> Workspace\extract_all_refs.py:393:18
+    |
+391 |         final_kept = []
+392 |         for idx, item in enumerate(kept):
+393 |             ms = int(round(item["pts"] * 1000))
+    |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+394 |             fname = f"{slug}_f{idx:03d}_{ms:06d}ms_{item['tag']}.jpg"
+395 |             dst = out_frames_dir / fname
+    |
+help: Remove unnecessary `int` call
+    |
+392 |         for idx, item in enumerate(kept):
+    -             ms = int(round(item["pts"] * 1000))
+393 +             ms = round(item["pts"] * 1000)
+394 |             fname = f"{slug}_f{idx:03d}_{ms:06d}ms_{item['tag']}.jpg"
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+PLW1510 `subprocess.run` without explicit `check` argument
+  --> Workspace\ffmpeg_master.py:36:11
+   |
+35 | def run_ffmpeg(args: list[str]) -> subprocess.CompletedProcess:
+36 |     res = subprocess.run(["ffmpeg", "-y", "-hide_banner"] + args, env=_env(), capture_output=True, text=True)
+   |           ^^^^^^^^^^^^^^
+37 |     if res.returncode != 0:
+38 |         raise RuntimeError(f"FFmpeg failed:\n{' '.join(args)}\n{res.stderr}")
+   |
+help: Add explicit `check=False`
+   |
+35 | def run_ffmpeg(args: list[str]) -> subprocess.CompletedProcess:
+   -     res = subprocess.run(["ffmpeg", "-y", "-hide_banner"] + args, env=_env(), capture_output=True, text=True)
+36 +     res = subprocess.run(["ffmpeg", "-y", "-hide_banner"] + args, check=False, env=_env(), capture_output=True, text=True)
+37 |     if res.returncode != 0:
+   |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically
+
+RUF046 Value being cast to `int` is already an integer
+  --> Workspace\ffmpeg_master.py:76:17
+   |
+74 | ) -> Path:
+75 |     """Combine Bus 1 VO, Bus 2 (~900Hz interior-muffled) Ambience, Bus 3 Foley/SFX, and Bus 4 Tension + 0.35s stop_downs."""
+76 |     n_samples = int(round(duration_s * SR))
+   |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+77 |     t_axis = np.arange(n_samples) / SR
+   |
+help: Remove unnecessary `int` call
+   |
+75 |     """Combine Bus 1 VO, Bus 2 (~900Hz interior-muffled) Ambience, Bus 3 Foley/SFX, and Bus 4 Tension + 0.35s stop_downs."""
+   -     n_samples = int(round(duration_s * SR))
+76 +     n_samples = round(duration_s * SR)
+77 |     t_axis = np.arange(n_samples) / SR
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB167 [*] Use of regular expression alias `re.S`
+   --> Workspace\ffmpeg_master.py:135:69
+    |
+134 |     p1 = run_ffmpeg(["-i", str(in_wav), "-af", f"{pre_af},loudnorm=I={target_i}:TP={target_tp}:LRA={target_lra}:print_format=json", "…
+135 |     m1 = re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", p1.stderr, flags=re.S)
+    |                                                                     ^^^^
+136 |     if not m1:
+137 |         raise RuntimeError("Failed to parse pass 1 loudnorm JSON")
+    |
+help: Replace with `re.DOTALL`
+    |
+134 |     p1 = run_ffmpeg(["-i", str(in_wav), "-af", f"{pre_af},loudnorm=I={target_i}:TP={target_tp}:LRA={target_lra}:print_format=json", "-f", "null", "NUL"])
+    -     m1 = re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", p1.stderr, flags=re.S)
+135 +     m1 = re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", p1.stderr, flags=re.DOTALL)
+136 |     if not m1:
+    |
+
+FURB167 [*] Use of regular expression alias `re.S`
+   --> Workspace\ffmpeg_master.py:148:70
+    |
+146 |     out_wav.parent.mkdir(parents=True, exist_ok=True)
+147 |     p2 = run_ffmpeg(["-i", str(in_wav), "-af", af2, "-ar", str(SR), "-ac", "2", "-c:a", "pcm_s24le", str(out_wav)])
+148 |     m2 = re.search(r"\{[^{}]*\"output_i\"[^{}]*\}", p2.stderr, flags=re.S)
+    |                                                                      ^^^^
+149 |     return json.loads(m2.group(0)) if m2 else {}
+    |
+help: Replace with `re.DOTALL`
+    |
+147 |     p2 = run_ffmpeg(["-i", str(in_wav), "-af", af2, "-ar", str(SR), "-ac", "2", "-c:a", "pcm_s24le", str(out_wav)])
+    -     m2 = re.search(r"\{[^{}]*\"output_i\"[^{}]*\}", p2.stderr, flags=re.S)
+148 +     m2 = re.search(r"\{[^{}]*\"output_i\"[^{}]*\}", p2.stderr, flags=re.DOTALL)
+149 |     return json.loads(m2.group(0)) if m2 else {}
+    |
+
+F401 [*] `math` imported but unused
+ --> Workspace\mariana_bedroom\audio\build_audio.py:6:8
+  |
+4 | import argparse
+5 | import json
+6 | import math
+  |        ^^^^
+7 | import os
+8 | import subprocess
+  |
+help: Remove unused import: `math`
+  |
+5 | import json
+  - import math
+6 | import os
+  |
+
+F401 [*] `scipy.signal` imported but unused
+  --> Workspace\mariana_bedroom\audio\build_audio.py:14:19
+   |
+12 | import numpy as np
+13 | import soundfile as sf
+14 | from scipy import signal
+   |                   ^^^^^^
+15 |
+16 | WORKSPACE_DIR = Path(r"E:\doordie\Workspace")
+   |
+help: Remove unused import: `scipy.signal`
+   |
+13 | import soundfile as sf
+   - from scipy import signal
+14 |
+   |
+
+RUF100 [*] Unused `noqa` directive (non-enabled: `E402`)
+  --> Workspace\mariana_bedroom\audio\build_audio.py:23:23
+   |
+22 | sys.path.insert(0, str(WORKSPACE_DIR))
+23 | import ffmpeg_master  # noqa: E402
+   |                       ^^^^^^^^^^^^
+24 |
+25 | SR = 48000
+   |
+help: Remove unused `noqa` directive
+   |
+22 | sys.path.insert(0, str(WORKSPACE_DIR))
+   - import ffmpeg_master  # noqa: E402
+23 + import ffmpeg_master
+24 |
+   |
+
+RUF046 Value being cast to `int` is already an integer
+  --> Workspace\mariana_bedroom\audio\build_audio.py:89:10
+   |
+88 | def add_at(bus: np.ndarray, clip: np.ndarray, t_start_s: float, gain_db: float = 0.0, stop_window: tuple[float, float] | None = None):
+89 |     s0 = int(round(t_start_s * SR))
+   |          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+90 |     g = db2amp(gain_db)
+91 |     c = fade_edges(clip, 0.003, 0.018) * g
+   |
+help: Remove unnecessary `int` call
+   |
+88 | def add_at(bus: np.ndarray, clip: np.ndarray, t_start_s: float, gain_db: float = 0.0, stop_window: tuple[float, float] | None = None):
+   -     s0 = int(round(t_start_s * SR))
+89 +     s0 = round(t_start_s * SR)
+90 |     g = db2amp(gain_db)
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF046 Value being cast to `int` is already an integer
+   --> Workspace\mariana_bedroom\audio\build_audio.py:101:14
+    |
+ 99 |     if stop_window is not None:
+100 |         sw0, sw1 = stop_window
+101 |         a0 = int(round(sw0 * SR)) - s0
+    |              ^^^^^^^^^^^^^^^^^^^^
+102 |         a1 = int(round(sw1 * SR)) - s0
+103 |         # Zero/fade anything entering the stop_down pocket
+    |
+help: Remove unnecessary `int` call
+    |
+100 |         sw0, sw1 = stop_window
+    -         a0 = int(round(sw0 * SR)) - s0
+101 +         a0 = round(sw0 * SR) - s0
+102 |         a1 = int(round(sw1 * SR)) - s0
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF046 Value being cast to `int` is already an integer
+   --> Workspace\mariana_bedroom\audio\build_audio.py:102:14
+    |
+100 |         sw0, sw1 = stop_window
+101 |         a0 = int(round(sw0 * SR)) - s0
+102 |         a1 = int(round(sw1 * SR)) - s0
+    |              ^^^^^^^^^^^^^^^^^^^^
+103 |         # Zero/fade anything entering the stop_down pocket
+104 |         ov0 = max(0, a0)
+    |
+help: Remove unnecessary `int` call
+    |
+101 |         a0 = int(round(sw0 * SR)) - s0
+    -         a1 = int(round(sw1 * SR)) - s0
+102 +         a1 = round(sw1 * SR) - s0
+103 |         # Zero/fade anything entering the stop_down pocket
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF046 Value being cast to `int` is already an integer
+   --> Workspace\mariana_bedroom\audio\build_audio.py:117:17
+    |
+115 | ) -> np.ndarray:
+116 |     """Bus 2: Deep-ocean pressure rumble & bubbles stereo bed (raw bright; ffmpeg_master applies 900Hz muffle indoors)."""
+117 |     n_samples = int(round(duration_s * SR))
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+118 |     t_axis = np.arange(n_samples) / SR
+    |
+help: Remove unnecessary `int` call
+    |
+116 |     """Bus 2: Deep-ocean pressure rumble & bubbles stereo bed (raw bright; ffmpeg_master applies 900Hz muffle indoors)."""
+    -     n_samples = int(round(duration_s * SR))
+117 +     n_samples = round(duration_s * SR)
+118 |     t_axis = np.arange(n_samples) / SR
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF046 Value being cast to `int` is already an integer
+   --> Workspace\mariana_bedroom\audio\build_audio.py:156:17
+    |
+154 | def build_tension_bus(lang_ts: dict, duration_s: float) -> np.ndarray:
+155 |     """Bus 4: Subtle escalating tension pulse across Beats 1-5 (ffmpeg_master handles 0.35s stop_down & VO duck)."""
+156 |     n_samples = int(round(duration_s * SR))
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+157 |     t_axis = np.arange(n_samples) / SR
+158 |     beats = {b["beat"]: b for b in lang_ts["beats"]}
+    |
+help: Remove unnecessary `int` call
+    |
+155 |     """Bus 4: Subtle escalating tension pulse across Beats 1-5 (ffmpeg_master handles 0.35s stop_down & VO duck)."""
+    -     n_samples = int(round(duration_s * SR))
+156 +     n_samples = round(duration_s * SR)
+157 |     t_axis = np.arange(n_samples) / SR
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF046 Value being cast to `int` is already an integer
+   --> Workspace\mariana_bedroom\audio\build_audio.py:201:17
+    |
+199 | ) -> tuple[np.ndarray, list[dict]]:
+200 |     """Bus 3: Dense earshot foley (1.3-1.5 hits/s) peak-aligned 0-2 frames AFTER visual cues."""
+201 |     n_samples = int(round(duration_s * SR))
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+202 |     sfx_bus = np.zeros((n_samples, 2), dtype=np.float64)
+    |
+help: Remove unnecessary `int` call
+    |
+200 |     """Bus 3: Dense earshot foley (1.3-1.5 hits/s) peak-aligned 0-2 frames AFTER visual cues."""
+    -     n_samples = int(round(duration_s * SR))
+201 +     n_samples = round(duration_s * SR)
+202 |     sfx_bus = np.zeros((n_samples, 2), dtype=np.float64)
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF046 Value being cast to `int` is already an integer
+   --> Workspace\mariana_bedroom\audio\build_audio.py:351:19
+    |
+350 |     # === Density Regulator: keep distinct rhythmic foley hits at 1.40 hits/s (within 1.3-1.5 hits/s) ===
+351 |     target_hits = int(round(1.40 * duration_s))
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+352 |     distinct_groups = {c["group_id"] for c in cues_placed}
+353 |     distinct_times = sorted({round(c["t_peak_s"], 2) for c in cues_placed})
+    |
+help: Remove unnecessary `int` call
+    |
+350 |     # === Density Regulator: keep distinct rhythmic foley hits at 1.40 hits/s (within 1.3-1.5 hits/s) ===
+    -     target_hits = int(round(1.40 * duration_s))
+351 +     target_hits = round(1.40 * duration_s)
+352 |     distinct_groups = {c["group_id"] for c in cues_placed}
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+S110 `try`-`except`-`pass` detected, consider logging the exception
+   --> Workspace\mariana_bedroom\audio\build_audio.py:413:9
+    |
+411 |               if abs(c_dur - duration_s) <= 2.5 and c_dur > duration_s:
+412 |                   duration_s = c_dur
+413 | /         except Exception:
+414 | |             pass
+    | |________________^
+415 |
+416 |       amb_bus = build_ambience_bus(lang_ts, duration_s, manifest)
+    |
+
+BLE001 Do not catch blind exception: `Exception`
+   --> Workspace\mariana_bedroom\audio\build_audio.py:413:16
+    |
+411 |             if abs(c_dur - duration_s) <= 2.5 and c_dur > duration_s:
+412 |                 duration_s = c_dur
+413 |         except Exception:
+    |                ^^^^^^^^^
+414 |             pass
+    |
+
+PLW1510 `subprocess.run` without explicit `check` argument
+  --> Workspace\mariana_bedroom\audio\prepare_raw.py:25:11
+   |
+24 | def run_cmd(cmd: list[str]) -> str:
+25 |     res = subprocess.run(cmd, env=ENV, capture_output=True, text=True)
+   |           ^^^^^^^^^^^^^^
+26 |     if res.returncode != 0:
+27 |         raise RuntimeError(f"Command failed: {' '.join(cmd)}\nSTDOUT:\n{res.stdout}\nSTDERR:\n{res.stderr}")
+   |
+help: Add explicit `check=False`
+   |
+24 | def run_cmd(cmd: list[str]) -> str:
+   -     res = subprocess.run(cmd, env=ENV, capture_output=True, text=True)
+25 +     res = subprocess.run(cmd, check=False, env=ENV, capture_output=True, text=True)
+26 |     if res.returncode != 0:
+   |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically
+
+F841 Local variable `t_b1_drop` is assigned to but never used
+   --> Workspace\mariana_bedroom\build_hf.py:292:5
+    |
+290 |     channel_json = json.dumps(channel_handle)
+291 |
+292 |     t_b1_drop = cues["beat1_drop"]
+    |     ^^^^^^^^^
+293 |     t_b1_crush = cues["beat1_crush"]
+294 |     t_b1_psi = cues["beat1_psi"]
+    |
+help: Remove assignment to unused variable `t_b1_drop`
+    |
+291 |
+    -     t_b1_drop = cues["beat1_drop"]
+292 +     cues["beat1_drop"]
+293 |     t_b1_crush = cues["beat1_crush"]
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+F841 Local variable `t_b4_pwr` is assigned to but never used
+   --> Workspace\mariana_bedroom\build_hf.py:298:5
+    |
+296 |     t_b3 = cues["beat3_life"]
+297 |     t_b4 = cues["beat4_geo"]
+298 |     t_b4_pwr = cues["beat4_power"]
+    |     ^^^^^^^^
+299 |     t_b5 = cues["beat5_cozy"]
+300 |     t_b6_twist = cues["beat6_twist"]
+    |
+help: Remove assignment to unused variable `t_b4_pwr`
+    |
+297 |     t_b4 = cues["beat4_geo"]
+    -     t_b4_pwr = cues["beat4_power"]
+298 +     cues["beat4_power"]
+299 |     t_b5 = cues["beat5_cozy"]
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+F401 [*] `shutil` imported but unused
+  --> Workspace\mariana_bedroom\gen_voice.py:8:8
+   |
+ 6 | import os
+ 7 | import re
+ 8 | import shutil
+   |        ^^^^^^
+ 9 | import subprocess
+10 | import sys
+   |
+help: Remove unused import: `shutil`
+  |
+7 | import re
+  - import shutil
+8 | import subprocess
+  |
+
+RUF100 [*] Unused `noqa` directive (non-enabled: `E402`)
+  --> Workspace\mariana_bedroom\gen_voice.py:21:23
+   |
+20 | sys.path.insert(0, r"E:\doordie\Workspace")
+21 | import ffmpeg_master  # noqa: E402
+   |                       ^^^^^^^^^^^^
+22 |
+23 | ROOT = Path(r"E:\doordie\Workspace\mariana_bedroom")
+   |
+help: Remove unused `noqa` directive
+   |
+20 | sys.path.insert(0, r"E:\doordie\Workspace")
+   - import ffmpeg_master  # noqa: E402
+21 + import ffmpeg_master
+22 |
+   |
+
+BLE001 Do not catch blind exception: `Exception`
+   --> Workspace\mariana_bedroom\gen_voice.py:107:16
+    |
+105 |             out_mp3.write_bytes(bytes(audio))
+106 |             return word_events, sent_events
+107 |         except Exception as exc:
+    |                ^^^^^^^^^
+108 |             last_err = exc
+109 |             await asyncio.sleep(0.8)
+    |
+
+BLE001 Do not catch blind exception: `Exception`
+   --> Workspace\mariana_bedroom\gen_voice.py:193:20
+    |
+191 |                 words = whisper_word_timestamps(wav_path)
+192 |                 timing_mode = "faster_whisper_tiny_int8"
+193 |             except Exception:
+    |                    ^^^^^^^^^
+194 |                 words = []
+195 |             if not words:
+    |
+
+B023 Function definition does not bind loop variable `words`
+   --> Workspace\mariana_bedroom\gen_voice.py:284:20
+    |
+283 |         def w_s(key):
+284 |             return words[_find_word_idx(words, a[key][0], a[key][1])]["start"]
+    |                    ^^^^^
+285 |
+286 |         def w_e(key):
+    |
+
+B023 Function definition does not bind loop variable `words`
+   --> Workspace\mariana_bedroom\gen_voice.py:284:41
+    |
+283 |         def w_s(key):
+284 |             return words[_find_word_idx(words, a[key][0], a[key][1])]["start"]
+    |                                         ^^^^^
+285 |
+286 |         def w_e(key):
+    |
+
+B023 Function definition does not bind loop variable `a`
+   --> Workspace\mariana_bedroom\gen_voice.py:284:48
+    |
+283 |         def w_s(key):
+284 |             return words[_find_word_idx(words, a[key][0], a[key][1])]["start"]
+    |                                                ^
+285 |
+286 |         def w_e(key):
+    |
+
+B023 Function definition does not bind loop variable `a`
+   --> Workspace\mariana_bedroom\gen_voice.py:284:59
+    |
+283 |         def w_s(key):
+284 |             return words[_find_word_idx(words, a[key][0], a[key][1])]["start"]
+    |                                                           ^
+285 |
+286 |         def w_e(key):
+    |
+
+B023 Function definition does not bind loop variable `words`
+   --> Workspace\mariana_bedroom\gen_voice.py:287:20
+    |
+286 |         def w_e(key):
+287 |             return words[_find_word_idx(words, a[key][0], a[key][1])]["end"]
+    |                    ^^^^^
+288 |
+289 |         b1_s = 0.0
+    |
+
+B023 Function definition does not bind loop variable `words`
+   --> Workspace\mariana_bedroom\gen_voice.py:287:41
+    |
+286 |         def w_e(key):
+287 |             return words[_find_word_idx(words, a[key][0], a[key][1])]["end"]
+    |                                         ^^^^^
+288 |
+289 |         b1_s = 0.0
+    |
+
+B023 Function definition does not bind loop variable `a`
+   --> Workspace\mariana_bedroom\gen_voice.py:287:48
+    |
+286 |         def w_e(key):
+287 |             return words[_find_word_idx(words, a[key][0], a[key][1])]["end"]
+    |                                                ^
+288 |
+289 |         b1_s = 0.0
+    |
+
+B023 Function definition does not bind loop variable `a`
+   --> Workspace\mariana_bedroom\gen_voice.py:287:59
+    |
+286 |         def w_e(key):
+287 |             return words[_find_word_idx(words, a[key][0], a[key][1])]["end"]
+    |                                                           ^
+288 |
+289 |         b1_s = 0.0
+    |
+
+F401 [*] `os` imported but unused
+  --> Workspace\phone_portal.py:10:8
+   |
+ 8 | import json
+ 9 | import mimetypes
+10 | import os
+   |        ^^
+11 | import re
+12 | import secrets
+   |
+help: Remove unused import: `os`
+   |
+9  | import mimetypes
+   - import os
+10 | import re
+   |
+
+F401 [*] `sys` imported but unused
+  --> Workspace\phone_portal.py:14:8
+   |
+12 | import secrets
+13 | import socket
+14 | import sys
+   |        ^^^
+15 | from http import cookies
+16 | from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+   |
+help: Remove unused import: `sys`
+   |
+13 | import socket
+   - import sys
+14 | from http import cookies
+   |
+
+F401 [*] `urllib.parse.quote` imported but unused
+  --> Workspace\phone_portal.py:18:36
+   |
+16 | from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+17 | from pathlib import Path
+18 | from urllib.parse import parse_qs, quote, unquote, urlparse
+   |                                    ^^^^^
+19 |
+20 | STUDIO_ROOT = Path(r"E:\doordie")
+   |
+help: Remove unused import: `urllib.parse.quote`
+   |
+17 | from pathlib import Path
+   - from urllib.parse import parse_qs, quote, unquote, urlparse
+18 + from urllib.parse import parse_qs, unquote, urlparse
+19 |
+   |
+
+BLE001 Do not catch blind exception: `Exception`
+  --> Workspace\phone_portal.py:54:12
+   |
+52 |         s.close()
+53 |         return ip
+54 |     except Exception:
+   |            ^^^^^^^^^
+55 |         return "127.0.0.1"
+   |
+
+BLE001 Do not catch blind exception: `Exception`
+   --> Workspace\phone_portal.py:252:16
+    |
+250 |         try:
+251 |             c.load(raw_cookie)
+252 |         except Exception:
+    |                ^^^^^^^^^
+253 |             return False
+254 |         morsel = c.get("doordie_auth")
+    |
+
+PIE810 Call `startswith` once with a `tuple`
+   --> Workspace\phone_portal.py:309:12
+    |
+307 |             return
+308 |
+309 |         if path.startswith("/media/") or path.startswith("/download/"):
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+310 |             is_dl = path.startswith("/download/")
+311 |             fname = path[len("/download/"):] if is_dl else path[len("/media/"):]
+    |
+help: Merge into a single `startswith` call
+    |
+308 |
+    -         if path.startswith("/media/") or path.startswith("/download/"):
+309 +         if path.startswith(("/media/", "/download/")):
+310 |             is_dl = path.startswith("/download/")
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+BLE001 Do not catch blind exception: `Exception`
+   --> Workspace\phone_portal.py:402:20
+    |
+400 |                 out_file.write_text(text + "\n", encoding="utf-8")
+401 |                 self.send_json(200, {"ok": True, "file": out_file.name})
+402 |             except Exception as exc:
+    |                    ^^^^^^^^^
+403 |                 self.send_json(400, {"ok": False, "error": str(exc)})
+404 |             return
+    |
+
+PLW1510 `subprocess.run` without explicit `check` argument
+  --> Workspace\test_short_01\build_audio.py:30:11
+   |
+29 | def run_cmd(cmd):
+30 |     res = subprocess.run(cmd, env=ENV, capture_output=True, text=True)
+   |           ^^^^^^^^^^^^^^
+31 |     if res.returncode != 0:
+32 |         raise RuntimeError(f"Command failed: {' '.join(cmd)}\nSTDOUT:\n{res.stdout}\nSTDERR:\n{res.stderr}")
+   |
+help: Add explicit `check=False`
+   |
+29 | def run_cmd(cmd):
+   -     res = subprocess.run(cmd, env=ENV, capture_output=True, text=True)
+30 +     res = subprocess.run(cmd, check=False, env=ENV, capture_output=True, text=True)
+31 |     if res.returncode != 0:
+   |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically
+
+RUF046 Value being cast to `int` is already an integer
+   --> Workspace\test_short_01\build_audio.py:113:10
+    |
+112 | def add_at(bus: np.ndarray, clip: np.ndarray, t_start_s: float, gain_db: float = 0.0):
+113 |     s0 = int(round(t_start_s * SR))
+    |          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+114 |     g = db2amp(gain_db)
+115 |     clip = fade_edges(clip, 0.003, 0.018) * g
+    |
+help: Remove unnecessary `int` call
+    |
+112 | def add_at(bus: np.ndarray, clip: np.ndarray, t_start_s: float, gain_db: float = 0.0):
+    -     s0 = int(round(t_start_s * SR))
+113 +     s0 = round(t_start_s * SR)
+114 |     g = db2amp(gain_db)
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+PLW1510 `subprocess.run` without explicit `check` argument
+   --> Workspace\test_short_01\build_audio.py:128:10
+    |
+126 |     # Apply 28 Hz high-pass, 3ms head fade-in and 60ms tail fade-out before two-pass BS.1770 loudnorm
+127 |     # Pass 1: measure loudnorm stats
+128 |     p1 = subprocess.run(
+    |          ^^^^^^^^^^^^^^
+129 |         [
+130 |             "ffmpeg",
+    |
+help: Add explicit `check=False`
+    |
+141 |         ],
+    -         env=ENV,
+142 +         check=False, env=ENV,
+143 |         capture_output=True,
+    |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically
+
+ISC004 Unparenthesized implicit string concatenation in collection
+   --> Workspace\test_short_01\build_audio.py:136:13
+    |
+134 |               str(in_wav),
+135 |               "-af",
+136 | /             f"highpass=f=28,afade=t=in:st=0:d=0.003,afade=t=out:st={DUR_S - 0.060:.3f}:d=0.060,"
+137 | |             f"loudnorm=I={target_i}:TP={target_tp}:LRA={target_lra}:print_format=json",
+    | |______________________________________________________________________________________^
+138 |               "-f",
+139 |               "null",
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+    |
+135 |             "-af",
+    -             f"highpass=f=28,afade=t=in:st=0:d=0.003,afade=t=out:st={DUR_S - 0.060:.3f}:d=0.060,"
+    -             f"loudnorm=I={target_i}:TP={target_tp}:LRA={target_lra}:print_format=json",
+136 +             (f"highpass=f=28,afade=t=in:st=0:d=0.003,afade=t=out:st={DUR_S - 0.060:.3f}:d=0.060,"
+137 +             f"loudnorm=I={target_i}:TP={target_tp}:LRA={target_lra}:print_format=json"),
+138 |             "-f",
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB167 [*] Use of regular expression alias `re.S`
+   --> Workspace\test_short_01\build_audio.py:148:68
+    |
+146 |     if p1.returncode != 0:
+147 |         raise RuntimeError(f"loudnorm pass 1 failed:\n{p1.stderr}")
+148 |     m = re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", p1.stderr, flags=re.S)
+    |                                                                    ^^^^
+149 |     if not m:
+150 |         raise RuntimeError(f"Failed to parse loudnorm pass 1 JSON from:\n{p1.stderr[-800:]}")
+    |
+help: Replace with `re.DOTALL`
+    |
+147 |         raise RuntimeError(f"loudnorm pass 1 failed:\n{p1.stderr}")
+    -     m = re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", p1.stderr, flags=re.S)
+148 +     m = re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", p1.stderr, flags=re.DOTALL)
+149 |     if not m:
+    |
+
+PLW1510 `subprocess.run` without explicit `check` argument
+   --> Workspace\test_short_01\build_audio.py:161:10
+    |
+159 |         f"offset={stats['target_offset']}:print_format=json"
+160 |     )
+161 |     p2 = subprocess.run(
+    |          ^^^^^^^^^^^^^^
+162 |         [
+163 |             "ffmpeg",
+    |
+help: Add explicit `check=False`
+    |
+177 |         ],
+    -         env=ENV,
+178 +         check=False, env=ENV,
+179 |         capture_output=True,
+    |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically
+
+FURB167 [*] Use of regular expression alias `re.S`
+   --> Workspace\test_short_01\build_audio.py:184:70
+    |
+182 |     if p2.returncode != 0:
+183 |         raise RuntimeError(f"loudnorm pass 2 failed:\n{p2.stderr}")
+184 |     m2 = re.search(r"\{[^{}]*\"output_i\"[^{}]*\}", p2.stderr, flags=re.S)
+    |                                                                      ^^^^
+185 |     out_stats = json.loads(m2.group(0)) if m2 else {}
+186 |     return out_stats
+    |
+help: Replace with `re.DOTALL`
+    |
+183 |         raise RuntimeError(f"loudnorm pass 2 failed:\n{p2.stderr}")
+    -     m2 = re.search(r"\{[^{}]*\"output_i\"[^{}]*\}", p2.stderr, flags=re.S)
+184 +     m2 = re.search(r"\{[^{}]*\"output_i\"[^{}]*\}", p2.stderr, flags=re.DOTALL)
+185 |     out_stats = json.loads(m2.group(0)) if m2 else {}
+    |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> Workspace\test_short_01\gen_voice.py:1:1
+  |
+1 | / import asyncio
+2 | | import json
+3 | | import subprocess
+4 | | from pathlib import Path
+5 | | import edge_tts
+  | |_______________^
+6 |
+7 |   VOICE = "en-US-AndrewNeural"
+  |
+help: Organize imports
+  |
+4 | from pathlib import Path
+5 +
+6 | import edge_tts
+  |
+
+PLW1510 `subprocess.run` without explicit `check` argument
+  --> Workspace\test_short_02\build_audio.py:40:11
+   |
+38 |         return dst
+39 |     cmd = ["earshot", "--threads", "3"] + cmd_args + ["-o", str(dst)]
+40 |     res = subprocess.run(cmd, env=ENV, capture_output=True, text=True)
+   |           ^^^^^^^^^^^^^^
+41 |     if res.returncode != 0:
+42 |         raise RuntimeError(f"earshot failed: {' '.join(cmd)}\n{res.stderr}")
+   |
+help: Add explicit `check=False`
+   |
+39 |     cmd = ["earshot", "--threads", "3"] + cmd_args + ["-o", str(dst)]
+   -     res = subprocess.run(cmd, env=ENV, capture_output=True, text=True)
+40 +     res = subprocess.run(cmd, check=False, env=ENV, capture_output=True, text=True)
+41 |     if res.returncode != 0:
+   |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically
+
+RUF046 Value being cast to `int` is already an integer
+   --> Workspace\test_short_02\build_audio.py:99:10
+    |
+ 98 | def add_at(bus: np.ndarray, clip: np.ndarray, t_start_s: float, gain_db: float = 0.0):
+ 99 |     s0 = int(round(t_start_s * SR))
+    |          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+100 |     clip = fade_edges(clip, 0.003, 0.018) * db2amp(gain_db)
+101 |     if s0 < 0:
+    |
+help: Remove unnecessary `int` call
+    |
+98  | def add_at(bus: np.ndarray, clip: np.ndarray, t_start_s: float, gain_db: float = 0.0):
+    -     s0 = int(round(t_start_s * SR))
+99  +     s0 = round(t_start_s * SR)
+100 |     clip = fade_edges(clip, 0.003, 0.018) * db2amp(gain_db)
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+PLW1510 `subprocess.run` without explicit `check` argument
+   --> Workspace\test_short_02\build_audio.py:111:10
+    |
+110 | def ffmpeg_two_pass_master(in_wav: Path, out_wav: Path, target_i: float = -14.2, target_tp: float = -1.3, target_lra: float = 7.0) ->…
+111 |     p1 = subprocess.run(
+    |          ^^^^^^^^^^^^^^
+112 |         [
+113 |             "ffmpeg", "-y", "-hide_banner", "-i", str(in_wav),
+    |
+help: Add explicit `check=False`
+    |
+117 |         ],
+    -         env=ENV, capture_output=True, text=True,
+118 +         check=False, env=ENV, capture_output=True, text=True,
+119 |     )
+    |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically
+
+ISC004 Unparenthesized implicit string concatenation in collection
+   --> Workspace\test_short_02\build_audio.py:114:20
+    |
+112 |           [
+113 |               "ffmpeg", "-y", "-hide_banner", "-i", str(in_wav),
+114 |               "-af", f"highpass=f=28,afade=t=in:st=0:d=0.003,afade=t=out:st={DUR_S - 0.060:.3f}:d=0.060,"
+    |  ____________________^
+115 | |                    f"loudnorm=I={target_i}:TP={target_tp}:LRA={target_lra}:print_format=json",
+    | |_____________________________________________________________________________________________^
+116 |               "-f", "null", "NUL",
+117 |           ],
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+    |
+113 |             "ffmpeg", "-y", "-hide_banner", "-i", str(in_wav),
+    -             "-af", f"highpass=f=28,afade=t=in:st=0:d=0.003,afade=t=out:st={DUR_S - 0.060:.3f}:d=0.060,"
+    -                    f"loudnorm=I={target_i}:TP={target_tp}:LRA={target_lra}:print_format=json",
+114 +             "-af", (f"highpass=f=28,afade=t=in:st=0:d=0.003,afade=t=out:st={DUR_S - 0.060:.3f}:d=0.060,"
+115 +                    f"loudnorm=I={target_i}:TP={target_tp}:LRA={target_lra}:print_format=json"),
+116 |             "-f", "null", "NUL",
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+FURB167 [*] Use of regular expression alias `re.S`
+   --> Workspace\test_short_02\build_audio.py:122:68
+    |
+120 |     if p1.returncode != 0:
+121 |         raise RuntimeError(p1.stderr)
+122 |     m = re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", p1.stderr, flags=re.S)
+    |                                                                    ^^^^
+123 |     stats = json.loads(m.group(0))
+    |
+help: Replace with `re.DOTALL`
+    |
+121 |         raise RuntimeError(p1.stderr)
+    -     m = re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", p1.stderr, flags=re.S)
+122 +     m = re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", p1.stderr, flags=re.DOTALL)
+123 |     stats = json.loads(m.group(0))
+    |
+
+PLW1510 `subprocess.run` without explicit `check` argument
+   --> Workspace\test_short_02\build_audio.py:132:10
+    |
+130 |         f"offset={stats['target_offset']}:print_format=json"
+131 |     )
+132 |     p2 = subprocess.run(
+    |          ^^^^^^^^^^^^^^
+133 |         [
+134 |             "ffmpeg", "-y", "-hide_banner", "-i", str(in_wav),
+    |
+help: Add explicit `check=False`
+    |
+136 |         ],
+    -         env=ENV, capture_output=True, text=True,
+137 +         check=False, env=ENV, capture_output=True, text=True,
+138 |     )
+    |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically
+
+FURB167 [*] Use of regular expression alias `re.S`
+   --> Workspace\test_short_02\build_audio.py:141:70
+    |
+139 |     if p2.returncode != 0:
+140 |         raise RuntimeError(p2.stderr)
+141 |     m2 = re.search(r"\{[^{}]*\"output_i\"[^{}]*\}", p2.stderr, flags=re.S)
+    |                                                                      ^^^^
+142 |     return json.loads(m2.group(0)) if m2 else {}
+    |
+help: Replace with `re.DOTALL`
+    |
+140 |         raise RuntimeError(p2.stderr)
+    -     m2 = re.search(r"\{[^{}]*\"output_i\"[^{}]*\}", p2.stderr, flags=re.S)
+141 +     m2 = re.search(r"\{[^{}]*\"output_i\"[^{}]*\}", p2.stderr, flags=re.DOTALL)
+142 |     return json.loads(m2.group(0)) if m2 else {}
+    |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> Workspace\test_short_02\gen_voice.py:1:1
+  |
+1 | / import asyncio
+2 | | import json
+3 | | import subprocess
+4 | | from pathlib import Path
+5 | | import edge_tts
+  | |_______________^
+6 |
+7 |   VOICE = "en-US-AndrewNeural"
+  |
+help: Organize imports
+  |
+4 | from pathlib import Path
+5 +
+6 | import edge_tts
+  |
+
+BLE001 Do not catch blind exception: `Exception`
+  --> Workspace\trilingual_test\run_smoke_test.py:91:16
+   |
+89 |             out_mp3.write_bytes(bytes(audio))
+90 |             return word_events, sent_events
+91 |         except Exception as exc:
+   |                ^^^^^^^^^
+92 |             last_err = exc
+93 |             await asyncio.sleep(0.8)
+   |
+
+PLW1510 `subprocess.run` without explicit `check` argument
+   --> Workspace\trilingual_test\run_smoke_test.py:213:11
+    |
+211 |     prof = Path(r"E:\doordie\remotion-tmp\chrome_prof_" + case["lang"])
+212 |     prof.mkdir(parents=True, exist_ok=True)
+213 |     res = subprocess.run(
+    |           ^^^^^^^^^^^^^^
+214 |         [
+215 |             str(CHROME_EXE),
+    |
+help: Add explicit `check=False`
+    |
+224 |         ],
+    -         env=ENV,
+225 +         check=False, env=ENV,
+226 |         capture_output=True,
+    |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically
+
+PLW1510 `subprocess.run` without explicit `check` argument
+   --> Workspace\trilingual_test\run_smoke_test.py:241:10
+    |
+239 |         ).strip()
+240 |     )
+241 |     eb = subprocess.run(
+    |          ^^^^^^^^^^^^^^
+242 |         ["ffmpeg", "-hide_banner", "-nostats", "-i", str(wav_path), "-vn", "-af", "ebur128=peak=true", "-f", "null", "NUL"],
+243 |         env=ENV,
+    |
+help: Add explicit `check=False`
+    |
+242 |         ["ffmpeg", "-hide_banner", "-nostats", "-i", str(wav_path), "-vn", "-af", "ebur128=peak=true", "-f", "null", "NUL"],
+    -         env=ENV,
+243 +         check=False, env=ENV,
+244 |         capture_output=True,
+    |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically
+
+RUF059 Unpacked variable `sent_events` is never used
+   --> Workspace\trilingual_test\run_smoke_test.py:266:22
+    |
+265 |         # 1. Try native WordBoundary first
+266 |         word_events, sent_events = await synth_with_boundary(c["text"], c["voice"], "WordBoundary", mp3_path)
+    |                      ^^^^^^^^^^^
+267 |         timing_mode = "native_WordBoundary"
+    |
+help: Prefix it with an underscore or any other dummy variable pattern
+    |
+265 |         # 1. Try native WordBoundary first
+    -         word_events, sent_events = await synth_with_boundary(c["text"], c["voice"], "WordBoundary", mp3_path)
+266 +         word_events, _sent_events = await synth_with_boundary(c["text"], c["voice"], "WordBoundary", mp3_path)
+267 |         timing_mode = "native_WordBoundary"
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+ASYNC221 Async functions should not run processes with blocking methods
+   --> Workspace\trilingual_test\run_smoke_test.py:270:9
+    |
+269 |         # Convert + process with Bus 1 broadcast vocal EQ/comp/limiter
+270 |         subprocess.run(
+    |         ^^^^^^^^^^^^^^
+271 |             [
+272 |                 "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+    |
+
+Found 75 errors.
+[*] 20 fixable with `--fix` (24 unsafe fixes available with `--fix --unsafe-fixes`).

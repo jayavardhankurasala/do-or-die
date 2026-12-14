@@ -1,7 +1,10 @@
-# Scratch & Render Temp
+# Scratch, Inputs & Render Temp
 remotion-tmp/
 **/remotion-tmp/
 **/.hyperframes/
+Inputs/*
+!Inputs/.gitkeep
+*.bak
 
 # Heavy Reference & Extracted Frame Dumps
 References/all_frames/
@@ -22,6 +25,7 @@ Exports/
 *.wav
 *.mp3
 **/audio/raw/
+**/audio/tmp_*
 **/voice/*.wav
 **/voice/*.mp3
 

@@ -33,7 +33,7 @@ Automated, 100%-free, zero-paid-API **"Script-in → Retention-Engineered Trilin
 ## 3. Calibrated Style Rules (Style A & Style B)
 - **Style A (Primary — 3D Cel-Shaded Cutaway):**
   - Dynamic `35–42°` 3/4 perspective camera choreography (never flat orthographic side-on); continuous glides (`0.15–0.35 %/f`), `7–15 f` blur-free whip-pans, zero static holds `>= 4 f`.
-  - Mandatory `RoundedBoxGeometry` / beveled edges, `EffectComposer` post chain (`ink -> PCFSoftShadowMap + contact shadows -> subtle warm bloom -> NEUTRAL tone map -> grade`, grain OFF).
+  - Mandatory `RoundedBoxGeometry` / beveled edges, `EffectComposer` post chain (`ink -> PCFShadowMap + contact shadows -> subtle warm bloom -> NEUTRAL tone map -> grade`, grain OFF). Default `720x1280` canvas (`--scale 1.0`, opt-in `--scale 1.5` native) -> `1080x1920` `30 fps` export.
   - True sliced 3D front-wall cutaways with thick cross-section rims and `#FFB347` warm interior lighting vs. cold `#6C8496` exterior storm; articulated cel-shaded characters with expressions; slam bounce/squash physics + `8 f` shake + seam bursts + prop continuity.
   - Captions at **`31.5%` from bottom** (`9 px` `#0b0a0c` stroke + shadow), `1–2` words, `233–267 ms` holds, `1–2 f` bounce settle; visual reveals lead SFX by `0–2 f`.
   - **Subtle Diegetic Watermark (3D Object Stencil):** Never use a floating 2D corner/screen overlay. Stamp the matching channel handle (`en`: `@cosmos-en`, `hi`: `@gamma-hin`, `te`: `@cosmos-tel`) directly onto the procedural `CanvasTexture` of ONE hero 3D object (container rib, hull plate, or supply crate/desk prop) using a small crisp monospace/industrial stencil matched to the surface tone at **12%–18% opacity**, placed safely inside the central 3/4 view.
@@ -57,7 +57,7 @@ Automated, 100%-free, zero-paid-API **"Script-in → Retention-Engineered Trilin
 ---
 
 ## 5. Audio Spec & Hardware Constraints (8 GB RAM Windows)
-- **4-Bus Mix:** Bus 1 Broadcast VO (`highpass=f=80`, `+2dB@160Hz`, `+3dB@3.5kHz`, `+1.5dB@10kHz`, `volume=6dB`, `acompressor` 3:1, limiter) + Bus 2 interior-muffled (`~900 Hz`) stereo ambience + Bus 3 dense `earshot` foley (`1.3–1.5 hits/s`) + Bus 4 tension pulse with `0.35 s stop_down` silence before twists. Master final MP4 to **`-14.2 LUFS` / `-1.0 dBTP`**.
+- **4-Bus Mix:** Bus 1 Broadcast VO (`highpass=f=80`, `+2dB@160Hz`, `+3dB@3.5kHz`, `+1.5dB@10kHz`, `volume=6dB`, `acompressor` 3:1, limiter) + Bus 2 interior-muffled (`~900 Hz`) stereo ambience + Bus 3 dense `earshot` foley (`1.3–1.5 hits/s` legacy, opt-in `--density-mode motivated` `>= 1.2/s`) + Bus 4 tension pulse with `0.35 s stop_down` silence before twists. Pre-AAC WAV master `-1.3` to `-1.6 dBTP` (`-1.6/-2.0/-2.4` retry ladder); final MP4 **`-14.2 LUFS` / `<= -1.0 dBTP`**.
 - **8 GB RAM Render Lock:** Never install local Blender (offload heavy 3D to `Workspace/colab_t4_gpu_worker.ipynb`). Run only **ONE** heavy Chrome/HyperFrames/FFmpeg/VoiceStudio inference task at a time, set `TEMP`/`TMP`/`REMOTION_TMP=E:/doordie/remotion-tmp`, set `EARSHOT_THREADS=3`, keep film grain OFF, and clean `remotion-tmp` after export.
 - **Cloud / Mobile Sync:** No local Google Drive for Desktop mount was detected on this PC; `gdrive` CLI plugin is connected (`DoOrDie_Exports`) alongside `Workspace/phone_portal.py` (`:8787`).
 
@@ -70,7 +70,7 @@ Automated, 100%-free, zero-paid-API **"Script-in → Retention-Engineered Trilin
 - **Voiceover:** `edge-tts` (`AndrewMultilingual` / `Madhur` / `Mohan`) | VoiceStudio CPU-safe (+ immediate RAM flush)
 - **Word Timestamps:** `edge-tts` `WordBoundary` | `faster-whisper` (`tiny`, CPU `int8`, `HF_HOME=E:\doordie\Workspace\whisper-cache`) / proportional fallback
 - **SFX & Foley:** `earshot` (`EARSHOT_THREADS=3`, `1.3–1.5 hits/s`, peak-aligned `0–2 f` behind visuals)
-- **4-Bus Master & Mux:** `Workspace/ffmpeg_master.py` (Bus 1 VO EQ/comp, `~900 Hz` interior muffle, `0.35 s stop_down`, 2-pass `-14.2 LUFS` / `-1.0 dBTP`, CRF `16–17` `faststart`)
+- **4-Bus Master & Mux:** `Workspace/ffmpeg_master.py` (`lib/audio_utils.py`, Bus 1 VO EQ/comp, `~900 Hz` interior muffle, `0.35 s stop_down`, `-1.3` to `-1.6 dBTP` pre-AAC -> `-14.2 LUFS` / `<= -1.0 dBTP` MP4, CRF `16–17` `faststart`)
 - **Mobile Delivery:** `gdrive` (`DoOrDie_Exports` -> `Workspace/automation_log.md`) + `Workspace/phone_portal.py` (`http://<LAN-IP>:8787`, PIN in `.portal_pin`)
 - **Social Publishing (Stage 8, Optional):** `/social-publisher` (`Workspace/publish_social.py` -> 3 YT channels + 3 IG Reels accounts, `--dry-run` preflight)
 

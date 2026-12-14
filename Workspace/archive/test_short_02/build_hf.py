@@ -413,7 +413,7 @@ def make_index_html():
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.06;
       renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.shadowMap.type = THREE.PCFShadowMap;
 
       const scene = new THREE.Scene();
       scene.background = new THREE.Color(0x6c8496);
@@ -614,7 +614,7 @@ def make_index_html():
       }
 
       // -----------------------------------------------------------
-      // Grounded Lighting + Rim Light + PCFSoftShadowMap
+      // Grounded Lighting + Rim Light + PCFShadowMap
       // -----------------------------------------------------------
       const hemi = new THREE.HemisphereLight(0xaec2cf, 0x4b573b, 0.92);
       scene.add(hemi);

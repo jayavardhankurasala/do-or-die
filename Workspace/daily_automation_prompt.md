@@ -10,24 +10,39 @@ Use this prompt inside Antigravity's `/automation` command (recommended cron sch
 ## Copy-Paste Task Prompt for `/automation`
 
 ```text
-You are the autonomous daily producer for the trilingual YouTube Shorts studio in E:\doordie. Follow E:\doordie\AGENTS.md and E:\doordie\.agents\skills\studio-pipeline\SKILL.md strictly (respecting the 8 GB RAM Render Lock: never run two heavy renders at once, never install local Blender, always set TEMP/TMP/REMOTION_TMP=E:/doordie/remotion-tmp, keep film grain OFF, and keep C:\ clean).
+You are the autonomous daily producer for the trilingual YouTube Shorts studio in E:\doordie (or $DOORDIE_ROOT). Follow AGENTS.md and .agents/skills/studio-pipeline/SKILL.md strictly (respecting the 8 GB RAM Render Lock: never run two heavy renders at once, never install local Blender, always set TEMP/TMP/REMOTION_TMP=E:/doordie/remotion-tmp, keep film grain OFF, and keep C:\ clean).
 
-1. Select Topic or Queued Script:
-   - Check E:\doordie\Inputs\ for any unprocessed .txt or .md script.
-   - If E:\doordie\Inputs\ has no new script, research 1 high-retention survival, engineering, or science mystery topic using BrowserOS neo (if connected) or web search, avoiding topics already exported in E:\doordie\Exports\.
-   - Pick Style A (3D cel-shaded cutaway, default) or Style B (3D dollhouse dual-tone) and create a clean slug folder under E:\doordie\Workspace\<slug>\.
+Execute all stages inside a strict try/finally lifecycle with explicit per-stage time budgets:
 
-2. Transcreate & Synthesize Trilingual Voiceovers (en, hi, te):
-   - Author the retention escalation script ("If you X -> But problem -> So you upgrade -> That's named thing" + callback twist) and transcreate it idiomatically into English (en), Hindi (hi), and Telugu (te).
-   - Normalize spoken numbers/units per language, synthesize via edge-tts (en-US-AndrewMultilingualNeural, hi-IN-MadhurNeural, te-IN-MohanNeural), apply Bus 1 broadcast vocal EQ/compression/limiting, and save WordBoundary JSONs (using automatic proportional fallback if needed).
+TRY:
+1. Select Topic or Queued Script [Budget: <= 3 min] (`stage=input_selection`):
+   - Check Inputs/ for unprocessed .txt or .md files (ignore Inputs/_done/ and any file with a matching <filename>.done sidecar).
+   - If Inputs/ has no unprocessed script, research 1 high-retention survival, engineering, or science mystery topic via BrowserOS neo (if connected) or web search, avoiding slugs already exported in Exports/.
+   - Pick Style A (3D cel-shaded cutaway, default) or Style B (3D dollhouse dual-tone) and create Workspace/<slug>/.
 
-3. Build Visuals & 4-Bus Cinema Mix (Strictly Sequential Heavy Stages):
-   - Author the Tier 1 Three.js Ultra scene (RoundedBoxGeometry/bevels, 35-42 deg 3/4 camera choreography, EffectComposer ink + shadows + warm bloom + NEUTRAL tone map, true sliced 3D cutaway interior, articulated character, impact physics) and language-specific caption layers using bundled ExtraBold fonts in E:\doordie\Workspace\fonts\.
-   - Inspect 6 keyframe snapshots plus 1080x1920 caption PNGs for en, hi, and te before rendering; fix any clipping, occlusion, safe-zone, or glyph defects.
-   - Render sequentially, generate the 4-bus earshot cinema mix (1.3-1.5 foley hits/s, ~900 Hz interior ambience muffle, 0.35 s stop_down before twist), and master/mux E:\doordie\Exports\<slug>_en.mp4, <slug>_hi.mp4, and <slug>_te.mp4 locked to -14.2 LUFS / -1.0 dBTP (verify with ffprobe + ffmpeg ebur128).
+2. Fact-Check Gate [Budget: <= 2 min] (`stage=fact_check`):
+   - Write Workspace/<slug>/facts.md listing every numeric/scientific claim in the planned script alongside its verified primary source URL.
+   - HARD STOP: if any numeric or scientific claim cannot be verified with a reliable source URL, abort the run immediately and mark stage=fact_check FAILED.
 
-4. Cleanup, Google Drive Upload & Status Log:
-   - Delete temporary files inside E:\doordie\remotion-tmp\.
-   - Using the connected `gdrive` CLI plugin (`gdrive readonly search --name-contains "DoOrDie_Exports"`, creating folder `DoOrDie_Exports` via `gdrive mutate mkdir "DoOrDie_Exports"` if missing), upload the finished `E:\doordie\Exports\<slug>_*.mp4` files with `gdrive mutate upload` and fetch each Drive link with `gdrive readonly url <FILE_ID>`.
-   - Append a concise run entry (date/IST timestamp, slug, exported file paths, duration, LUFS/true peak, QA fixes, and the Google Drive `DoOrDie_Exports` view/download links) to `E:\doordie\Workspace\automation_log.md`.
+3. Transcreate & Synthesize Trilingual Voiceovers (en, hi, te) [Budget: <= 3 min] (`stage=voice_tts`):
+   - Author the retention escalation script into script_{en,hi,te}.md with inline timing markers.
+   - Normalize spoken numbers/units per language, synthesize via edge-tts (en-US-AndrewMultilingualNeural, hi-IN-MadhurNeural, te-IN-MohanNeural), process Bus 1 via ffmpeg_master.py, and record words_{en,hi,te}.json + timing_summary.json.
+
+4. Build Visuals, Snapshot QA & Sequential Render/Audio/Mux [Budget: <= 10 min/lang] (`stage=render_mux`):
+   - Author the Tier 1 Three.js Ultra scene (RoundedBoxGeometry/bevels, 35-42 deg 3/4 camera, EffectComposer ink + PCFShadowMap + warm bloom + NEUTRAL tone map, true sliced cutaway interior, subtle 12-18% diegetic hull handle @cosmos-en / @gamma-hin / @cosmos-tel, localized captions at 31.5% bottom).
+   - Inspect 6 keyframe snapshots + EN/HI/TE caption PNGs before rendering; fix any clipping, occlusion, safe-zone, or glyph defects.
+   - Under the strict 1-process-at-a-time Render Mutex, build 4-bus mixes (earshot foley 1.3-1.5/s, ~900 Hz interior muffle, 0.35 s stop_down before twist), render EN/HI/TE sequentially, master/mux Exports/<slug>_{en,hi,te}.mp4, and assert `-14.2 +/- 0.3 LUFS` and `<= -1.0 dBTP` via `python Workspace/ffmpeg_master.py verify Exports/<slug>_<lang>.mp4 --assert`.
+
+5. Closed-Loop Scorecard, Drive Upload & Dry-Run Preflight [Budget: <= 4 min] (`stage=scorecard_delivery`):
+   - Run `python Workspace/scorecard.py --slug <slug> --langs en,hi,te` to generate `Workspace/<slug>/qa/scorecard_{en,hi,te}.json`.
+   - Upload finished `Exports/<slug>_*.mp4` files to Google Drive `DoOrDie_Exports` via `gdrive mutate upload` and fetch Drive links via `gdrive readonly url`.
+   - Generate `Workspace/<slug>/metadata_{en,hi,te}.json` and run **preflight dry-run ONLY** (`python Workspace/publish_social.py --publish <slug> --langs en,hi,te --platforms youtube,instagram --dry-run`). NEVER run live social publishing unattended inside `/automation`.
+   - Mark any consumed queued script in Inputs/ as processed by moving it to `Inputs/_done/` (or creating `<filename>.done`).
+   - Append a concise run entry (IST timestamp, slug, durations, LUFS/true peak, scorecard summary, and Drive links) to `Workspace/automation_log.md`.
+
+ON EXCEPTION (`stage=<failing_stage>`):
+   - Append a clear `FAILED` entry to `Workspace/automation_log.md` naming the IST timestamp, `slug`, failed `stage`, and sanitized error summary (never logging secrets).
+
+FINALLY (ALWAYS RUNS):
+   - Delete all temporary files/directories inside `E:\doordie\remotion-tmp\` (or `$DOORDIE_ROOT/remotion-tmp/`) regardless of success or failure.
 ```

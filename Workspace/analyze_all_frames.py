@@ -1,14 +1,19 @@
 import gc
 import json
 import os
-import re
 import subprocess
+import sys
 from pathlib import Path
 
 import numpy as np
 import soundfile as sf
 from PIL import Image
-from scipy import ndimage, signal
+from scipy import ndimage
+
+WORKSPACE_DIR = Path(__file__).resolve().parent
+if str(WORKSPACE_DIR) not in sys.path:
+    sys.path.insert(0, str(WORKSPACE_DIR))
+from lib.onsets import detect_audio_onsets  # noqa: E402
 
 TMP_ROOT = Path("E:/doordie/remotion-tmp")
 TMP_ROOT.mkdir(parents=True, exist_ok=True)
@@ -72,13 +77,15 @@ def get_video_timing(video_path: Path, expected_count: int):
     else:
         pts_ms = pts_ms[:expected_count]
 
+    raw_nb = str(st.get("nb_frames", "")).strip()
+    nb_frames = int(raw_nb) if raw_nb.isdigit() else int(expected_count)
     return {
         "width": int(st["width"]),
         "height": int(st["height"]),
         "r_fps": round(r_fps, 3),
         "avg_fps": round(avg_fps, 3),
         "frame_dt_ms": round(1000.0 / avg_fps, 2),
-        "nb_frames": int(st["nb_frames"]),
+        "nb_frames": nb_frames,
         "duration_s": round(dur, 3),
     }, pts_ms
 
@@ -131,34 +138,26 @@ def phase_corr_shift(tile_a: np.ndarray, tile_b: np.ndarray):
 
 def extract_audio_onsets(video_path: Path, slug: str):
     wav_path = TMP_ROOT / f"{slug}_full_onset.wav"
-    subprocess.run([
-        "ffmpeg", "-hide_banner", "-y", "-i", str(video_path),
-        "-vn", "-ac", "1", "-ar", "48000", str(wav_path)
-    ], capture_output=True)
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-hide_banner",
+            "-y",
+            "-i",
+            str(video_path),
+            "-vn",
+            "-ac",
+            "1",
+            "-ar",
+            "48000",
+            str(wav_path),
+        ],
+        check=False,
+        capture_output=True,
+    )
     y, sr = sf.read(str(wav_path), dtype="float32")
-    if y.ndim > 1:
-        y = y.mean(axis=1)
-    _, _, Z = signal.stft(y, fs=sr, nperseg=1024, noverlap=544)  # hop = 480 samples = 10 ms
-    mag = np.abs(Z)
-    mag_norm = mag / (np.max(mag) + 1e-9)
-    log_mag = np.log1p(1000.0 * mag_norm)
-    flux = np.maximum(0.0, np.diff(log_mag, axis=1)).mean(axis=0)
-    hf_flux = np.maximum(0.0, np.diff(log_mag[53:, :], axis=1)).mean(axis=0)
-    comb = 0.5 * flux + 0.5 * hf_flux
-    base = ndimage.median_filter(comb, size=51)
-    excess = np.maximum(0.0, comb - base)
-
-    thr = float(np.percentile(excess, 75) + 1.2 * np.std(excess))
-    peaks, _ = signal.find_peaks(excess, height=thr, distance=25)
-
-    sfx_thr = float(np.percentile(excess, 85) + 2.0 * np.std(excess))
-    sfx_peaks, _ = signal.find_peaks(excess, height=sfx_thr, distance=35)
-
     wav_path.unlink(missing_ok=True)
-    # Frame hop = 480 / 48000 = 10 ms; diff shifted by +1 -> (idx + 1) * 10 ms
-    onset_ms = [round((int(p) + 1) * 10.0, 1) for p in peaks]
-    sfx_ms = [round((int(p) + 1) * 10.0, 1) for p in sfx_peaks]
-    return onset_ms, sfx_ms
+    return detect_audio_onsets(y, sr=sr)
 
 
 def group_runs(mask: np.ndarray, min_len: int = 1):
@@ -268,7 +267,7 @@ def analyze_video(slug: str, refs_metrics: dict):
             med_dy = float(np.median([v[1] for v in valid]))
 
             # Estimate zoom from top_left vs top_right & top vs bottom divergence
-            tl, tr, mu, bt = tile_shifts["top_left"], tile_shifts["top_right"], tile_shifts["mid_upper"], tile_shifts["bot_strip"]
+            tl, tr, bt = tile_shifts["top_left"], tile_shifts["top_right"], tile_shifts["bot_strip"]
             z_samples = []
             if tl[2] > 0.05 and tr[2] > 0.05:
                 # tile centers separated by 88 px @180 -> 352 px @720
